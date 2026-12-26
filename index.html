@@ -1430,7 +1430,7 @@ for(const k in pal) pal[k] = pal[k].map(C);
 const K3 = (a,b,c,k) => k < .5 ? lerp(a,b,k*2) : lerp(b,c,k*2-1);
 const KC = (out,[a,b,c],k) => k < .5 ? out.lerpColors(a,b,k*2) : out.lerpColors(b,c,k*2-1);
 const ramp = (a,b,k) => clamp((k-a)/(b-a),0,1);
-const DAY = 180;   // seconds from sunset to full night
+const DAY = 75;   // seconds from sunset to full night
 let tod = 0, dayClock = 0, night = false;
 function applyTod(k){
   KC(skyU.top.value,pal.top,k); KC(skyU.band.value,pal.band,k); KC(skyU.mid.value,pal.mid,k); KC(skyU.glow.value,pal.glow,k);
@@ -1562,7 +1562,7 @@ function audioInit(){
     bed(buf,0,filt('lowpass',320),am,purrG,master);
     // the lullaby: harp and music box → a gentle compressor, with a soft room around them
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .3; comp.connect(master);
-    bus = ac.createGain(); bus.gain.value = .8; bus.connect(comp);
+    bus = ac.createGain(); bus.gain.value = .25; bus.connect(comp);
     const verb = ac.createConvolver(), send = ac.createGain(); verb.buffer = room(2.8); send.gain.value = .5;
     bus.connect(send).connect(verb).connect(filt('lowpass',4000)).connect(comp);
     harpOut = filt('lowpass',2600); harpOut.connect(bus);
@@ -1730,7 +1730,23 @@ async function copyMail(){
 
 /* ---------- the guest book: notes and replies kept in the page's shared store ---------- */
 // Everyone who can open the page reads the book; the platform lets only the owner and people she invites write in it.
-const GB = {db:null, can:null, owner:false, started:false, els:new Map(), rep:new Map()};
+const GB = {db:null, sb:false, can:null, owner:false, started:false, els:new Map(), rep:new Map()};
+// Off claude.ai (the github.io copy) the book lives in Supabase: anyone can read and sign it; asma removes notes from the Supabase dashboard.
+// The key is the public one, made to sit in a web page; the table's row-level security (guestbook.sql) is what guards the book.
+const SB = {url:'', key:''};
+const sb = (path,init={}) => fetch(`${SB.url}/rest/v1/${path}`, {...init, headers:{apikey:SB.key, 'content-type':'application/json'}});
+const sbRow = d => ({name:d.name, text:d.body, at:Date.parse(d.created_at)});
+async function sbLoad(){   // fetch the whole book and draw it again: notes newest first, replies oldest first under their note
+  try{
+    const r = await sb('guestbook?select=id,reply_to,name,body,created_at&order=created_at.desc&limit=500');
+    if(!r.ok) throw r.status;
+    const rows = await r.json(), notes = rows.filter(d => !d.reply_to);
+    GB.els.clear();
+    $('#gb-list').replaceChildren(...notes.map(d => { const li = gbItem('entry',d.id); GB.els.set(d.id,li); gbFill(li,sbRow(d)); return li; }));
+    for(const d of rows.reverse()) if(d.reply_to){ const li = gbItem('reply',d.id); gbFill(li,sbRow(d)); GB.els.get(d.reply_to)?.querySelector('.gb-replies').append(li); }
+    gbSay(notes.length ? `${notes.length} ${notes.length === 1 ? 'note' : 'notes'} so far` : 'the book is empty. be the first to sign it.');
+  }catch(e){ gbSay('the guest book could not be opened right now.'); }
+}
 const gbSay = s => $('#gb-status').textContent = s;
 const when = ms => new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 const clean = (v,n) => v.replace(/[ \t]+\n/g,'\n').trim().slice(0,n);
@@ -1745,11 +1761,14 @@ function gbItem(kind,id){
   return li;
 }
 async function gbStart(){
+  if(GB.sb) return sbLoad();   // the github copy has no live feed, so the book is fetched again each time it's opened
   if(GB.started) return; GB.started = true;
   const slow = setTimeout(() => gbSay('the book is taking a while to open. check your connection.'), 10000);
   const cl = self.claude, [db, user] = await Promise.all([cl?.use?.('db'), cl?.use?.('user')]).catch(() => [null,null]);
   if(!db){   // on claude.ai: signed out. anywhere else (the github copy): there is no store to keep notes in
-    clearTimeout(slow); gbSay(cl ? 'the guest book opens for visitors signed in to claude.ai.' : '');
+    clearTimeout(slow);
+    if(!cl && SB.url){ GB.sb = true; $('#gb-form').hidden = false; gbSay('opening the book…'); return sbLoad(); }
+    gbSay(cl ? 'the guest book opens for visitors signed in to claude.ai.' : '');
     if(!cl){ $('#gb-ro-text').textContent = "this copy of the site can't keep notes yet."; $('#gb-ro').hidden = false; }
     return;
   }
@@ -1780,7 +1799,14 @@ async function gbStart(){
 }
 async function gbAdd(col,data,btn,again){
   btn.disabled = true;
-  try{ await GB.db.collection(col).add(data); return true; }
+  try{
+    if(GB.sb){
+      const r = await sb('guestbook',{method:'POST', body:JSON.stringify({reply_to:data.to ?? null, name:data.name || null, body:data.text})});
+      if(!r.ok){ const e = await r.json().catch(() => ({})); toast(e.code === 'P0001' ? 'lots of notes just now. try again in a few minutes' : 'that note did not save. try again in a moment'); return false; }
+      await sbLoad(); return true;
+    }
+    await GB.db.collection(col).add(data); return true;
+  }
   catch(e){
     if(e?.code === 'unavailable' && !again){ await wait(700+Math.random()*900); return gbAdd(col,data,btn,true); }
     if(e?.code === 'invalid_argument') gbReadOnly();
@@ -1789,12 +1815,12 @@ async function gbAdd(col,data,btn,again){
   } finally { btn.disabled = false; }
 }
 $('#gb-form').addEventListener('submit', async e => {
-  e.preventDefault(); const text = clean($('#gb-text').value,400); if(!text || !GB.db) return;
+  e.preventDefault(); const text = clean($('#gb-text').value,400); if(!text || !(GB.db || GB.sb)) return;
   if(await gbAdd('guestbook',{name:clean($('#gb-name').value,40), text, at:Date.now()}, $('#gb-send'))){ $('#gb-text').value = ''; toast('signed. thank you!'); }
 });
 $('#gb-list').addEventListener('submit', async e => {
   e.preventDefault(); const f = e.target, li = f.closest('.gb-entry'), [n,t] = f.querySelectorAll('input,textarea'), text = clean(t.value,300);
-  if(!text || !GB.db) return;
+  if(!text || !(GB.db || GB.sb)) return;
   if(await gbAdd('replies',{to:li.dataset.id, name:clean(n.value,40), text, at:Date.now()}, f.querySelector('button'))){ t.value = ''; f.hidden = true; }
 });
 $('#gb-list').addEventListener('click', async e => {
