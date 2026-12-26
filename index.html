@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Asma Imran portfolio</title>
+<meta name="claude:search" content="An interactive 3D portfolio on a Sharjah beach promenade at sunset: a small shawarma cafeteria with a turning spit, marigold garlands, mandalas and an orange cat called Simba, and beside it a Bedouin-style camp with a red and black Sadu rug, floor cushions, tea, a campfire with marshmallows and a guest book where visitors leave notes and replies. The sunset turns to a starry night. Visitors drag to look around, pet the cat, hear a harp lullaby or pick records that open on Spotify or YouTube, and open an about note, a project menu and a receipt resume. It resembles a cozy low-poly game world.">
+<meta name="description" content="Asma Imran: computer science at NUST, frontend and AI interfaces. A sunset walk along Al Heera Beach, Sharjah, to a shawarma stand run by Simba the cat.">
+<meta name="theme-color" content="#2a1712">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e2507f' d='M12 3c2.4 3.2 2.4 8.6 0 13-2.4-4.4-2.4-9.8 0-13zM12 16c-3.4-.6-6.4-3.6-6.8-8 3.4.8 6 3.6 6.8 8zm0 0c3.4-.6 6.4-3.6 6.8-8-3.4.8-6 3.6-6.8 8zM12 17.5c-4 .4-8-1.4-9.5-4.6 3.4-.6 6.8.8 9.5 4.6zm0 0c4 .4 8-1.4 9.5-4.6-3.4-.6-6.8.8-9.5 4.6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Nunito:wght@400;600;700;800&family=Kalam:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a1712;--panel:rgba(48,24,18,.86);--text:#fff3e3;--dim:#ecc9a8;--marigold:#f7a928;--saffron:#ff7a3d;--rani:#e2507f;--peacock:#17707a;--paper:#fcf1dd;--ink:#4b2a1c;--gold:#d9a441;
+--display:"Yatra One",Georgia,serif;--body:"Nunito",system-ui,sans-serif;--hand:"Kalam","Comic Sans MS",cursive;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:16px/1.55 var(--body)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--marigold);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+a{color:inherit}
+.scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.scene.drag{cursor:grabbing}.scene.hot{cursor:pointer}
+.scene.pet{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 24 24'%3E%3Cpath fill='%23e2507f' stroke='white' stroke-width='1.6' d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.7 1.2 5.3 3 1.6-1.8 3.1-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") 15 15,pointer}
+
+/* loading */
+.loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(circle at 50% 42%,rgba(110,48,30,.55),rgba(36,17,12,.95) 72%);transition:opacity 1s ease,visibility 1s}
+.loading.gone{opacity:0;visibility:hidden}
+.load-mid{position:relative;display:flex;flex-direction:column;align-items:center}
+.load-mandala{position:absolute;top:50%;left:50%;width:min(420px,78vw);translate:-50% -62%;opacity:.3;animation:spin 80s linear infinite;pointer-events:none}
+@keyframes spin{to{rotate:360deg}}
+.load-name{position:relative;margin:0;font:400 clamp(72px,14vw,132px)/1 var(--display);color:var(--paper);text-shadow:0 4px 30px rgba(40,10,0,.6)}
+.load-sub{position:relative;margin:4px 0 26px;color:var(--dim);font-size:17px}
+.enter{position:relative;min-width:200px;min-height:50px;border-radius:999px;border:2px solid var(--marigold);background:var(--marigold);color:var(--ink);font:400 24px/1 var(--display);padding:12px 30px 9px;transition:transform .2s}
+.enter:hover{transform:translateY(-2px)}
+.enter:disabled{background:transparent;color:var(--dim);cursor:wait;transform:none}
+.bar-track{width:200px;height:6px;border-radius:99px;background:rgba(255,243,227,.18);margin:16px auto 6px;overflow:hidden}
+.bar-track b{display:block;height:100%;width:var(--p,0%);background:var(--marigold);border-radius:inherit;transition:width .3s}
+.load-pct{font:500 13px/1 var(--mono);color:var(--dim)}
+.load-text{position:absolute;left:16px;right:16px;bottom:calc(28px + env(safe-area-inset-bottom,0px));margin:0;color:var(--dim);font-size:15px}
+
+/* hud */
+.hud{position:fixed;inset:0;z-index:2;pointer-events:none}
+.labels{position:absolute;inset:0;overflow:hidden;transition:opacity .35s}
+.labels.moving,.viewing .labels{opacity:0}
+.labels.moving .label,.viewing .label{pointer-events:none}
+.label{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;min-height:40px;pointer-events:auto;background:rgba(48,24,18,.88);border:2px solid var(--marigold);border-radius:999px;color:var(--text);font:400 17px/1 var(--display);padding:9px 16px 6px 10px;white-space:nowrap;box-shadow:0 8px 20px rgba(30,8,2,.35);will-change:transform}
+.label svg{width:20px;height:20px;color:var(--rani);flex:none;margin-top:-3px}
+.label::after{content:"";position:absolute;left:50%;bottom:calc(-2px - var(--stem,8px));width:2px;height:var(--stem,8px);background:var(--marigold)}
+.label:hover,.label:focus-visible{background:var(--marigold);color:var(--ink)}
+.label:hover svg,.label:focus-visible svg{color:var(--ink)}
+.label.pop{animation:pulse .45s ease-in-out 4 alternate}
+@keyframes pulse{to{background:var(--marigold);color:var(--ink)}}
+.tip{position:absolute;left:0;top:0;font:600 14px/1.2 var(--body);background:rgba(48,24,18,.92);border:1px solid rgba(247,169,40,.6);border-radius:12px;padding:7px 11px;white-space:nowrap;pointer-events:none}
+.top{position:absolute;left:0;right:0;top:0;padding:calc(12px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) 34px max(18px,env(safe-area-inset-left,0px));background:linear-gradient(rgba(42,18,12,.5),transparent)}
+.brand{pointer-events:auto;background:none;border:0;padding:4px 0;text-align:left;font:400 clamp(24px,3vw,30px)/1.05 var(--display);color:var(--text);text-shadow:0 2px 12px rgba(40,10,0,.5)}
+.brand small{display:block;font:600 14px/1.4 var(--body);color:var(--dim);margin-top:2px}
+.hint{position:absolute;left:50%;top:calc(84px + env(safe-area-inset-top,0px));translate:-50% 0;margin:0;font:600 14px/1.4 var(--body);background:rgba(48,24,18,.75);border-radius:999px;padding:8px 16px;white-space:nowrap;transition:opacity .6s}
+.hint.off{opacity:0}
+.stops{position:absolute;left:50%;translate:-50% 0;bottom:calc(76px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:auto;transition:opacity .35s}
+.viewing .stops{opacity:0;pointer-events:none}
+.viewing .top{visibility:hidden}
+.stop-row{display:flex;align-items:center;gap:2px;background:var(--panel);border-radius:999px;padding:3px}
+.arrow{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--marigold);font:400 30px/1 var(--display)}
+.arrow:disabled{opacity:.3;cursor:default}
+#stop-name{font:400 18px/1 var(--display);min-width:160px;text-align:center;padding-top:4px;white-space:nowrap}
+.dots{display:flex;gap:4px}
+.dots button{width:22px;height:22px;border:0;background:none;display:grid;place-items:center;padding:0}
+.dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:rgba(255,243,227,.4)}
+.dots button.on::before{background:var(--marigold)}
+.foot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.group{display:flex;gap:8px;pointer-events:auto}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid rgba(247,169,40,.35);color:var(--text);text-decoration:none;padding:0}
+.icon svg{width:20px;height:20px}
+.icon:hover{border-color:var(--marigold);color:var(--marigold)}
+.icon[aria-pressed=true] .off,#time[aria-pressed=true] .sun,#time[aria-pressed=false] .moon{display:none}
+.back{position:fixed;z-index:7;left:max(16px,env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px));min-height:44px;border-radius:999px;border:2px solid var(--marigold);background:var(--panel);color:var(--text);font:400 17px/1 var(--display);padding:10px 18px 7px}
+.back:hover{background:var(--marigold);color:var(--ink)}
+.quick{position:fixed;inset:0;z-index:3;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle,#6e301e,#2a1712)}
+.quick button{min-height:48px;border-radius:999px;border:2px solid var(--marigold);background:var(--panel);font:400 20px/1 var(--display);padding:12px 22px 9px}
+.toast{position:fixed;z-index:30;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));translate:-50% 0;background:var(--paper);color:var(--ink);font-weight:700;border-radius:999px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.heart{position:fixed;z-index:31;width:26px;height:26px;color:var(--rani);pointer-events:none;animation:rise 1.2s ease-out forwards}
+@keyframes rise{from{transform:translate(0,0) scale(.6);opacity:1}to{transform:translate(var(--dx),-90px) scale(1.15);opacity:0}}
+
+/* views */
+.view{position:fixed;inset:0;z-index:5;display:flex;padding:calc(78px + env(safe-area-inset-top,0px)) 16px calc(36px + env(safe-area-inset-bottom,0px));background:rgba(42,18,10,.4);overflow-y:auto;overscroll-behavior:contain;opacity:0;transition:opacity .45s ease}
+.view.in{opacity:1}
+.view>*:not(.recipe){margin:auto;transform:translateY(22px) rotate(var(--r,0deg));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.view.in>*:not(.recipe){transform:translateY(0) rotate(var(--r,0deg))}
+.paper{position:relative;background:var(--paper);color:var(--ink);border-radius:22px;box-shadow:0 30px 70px rgba(40,12,4,.45)}
+.small{font-size:14px;color:#7a5240}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:11px 22px 8px;border-radius:999px;background:var(--rani);color:#fff;font:400 19px/1 var(--display);text-decoration:none;border:0}
+.btn:hover{background:#c93c69}
+.chip{min-height:34px;border-radius:999px;border:2px solid var(--rani);background:transparent;color:var(--rani);font-weight:800;font-size:14px;padding:4px 12px}
+
+/* about: the note */
+.note{--r:-1.5deg;width:min(600px,100%);padding:34px 36px 26px 60px;background:repeating-linear-gradient(0deg,transparent 0 33px,rgba(23,112,122,.17) 33px 34px) 0 32px/100% 100% no-repeat,var(--paper);font:400 clamp(18px,2.2vw,21px)/34px var(--hand)}
+.note::before{content:"";position:absolute;left:42px;top:0;bottom:0;width:2px;background:rgba(226,80,127,.35)}
+.note::after{content:"";position:absolute;right:-46px;bottom:-46px;width:150px;height:150px;background:var(--mandala) center/contain no-repeat;opacity:.95;pointer-events:none}
+.note h2{font:700 clamp(23px,3vw,28px)/34px var(--hand);margin:0 0 10px}
+.note p{margin:0 0 14px}
+.chai{position:absolute;right:-24px;top:-30px;width:112px;height:112px;border-radius:50%;border:7px solid rgba(160,90,40,.26);box-shadow:inset 0 0 0 3px rgba(160,90,40,.1);pointer-events:none}
+.note footer{display:flex;align-items:center;gap:12px;margin-top:4px}
+.sig{font:700 27px/1 var(--hand)}
+.note footer svg{width:54px;height:54px}
+
+/* projects: the menu board */
+.board{--r:0deg;position:relative;overflow:hidden;width:min(980px,100%);background:#0f3a3e;color:var(--text);border:3px solid var(--gold);border-radius:28px;padding:clamp(22px,4vw,40px);box-shadow:0 30px 70px rgba(10,20,20,.5)}
+.board::before,.board::after{content:"";position:absolute;width:220px;height:220px;background:var(--mandala) center/contain no-repeat;opacity:.22;pointer-events:none}
+.board::before{left:-90px;top:-90px}.board::after{right:-90px;bottom:-90px}
+.board h2{position:relative;font:400 clamp(34px,5vw,50px)/1.05 var(--display);color:var(--marigold);margin:0}
+.board>p{position:relative;color:var(--dim);margin:4px 0 22px}
+.dishes{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:14px}
+.dish{display:grid;grid-template-columns:54px minmax(0,1fr);gap:2px 14px;align-items:start;text-align:left;background:var(--paper);color:var(--ink);border:0;border-radius:20px;padding:16px;box-shadow:0 6px 0 rgba(0,0,0,.2);transition:transform .2s}
+.dish:hover,.dish:focus-visible{transform:translateY(-3px) rotate(-.6deg)}
+.plate{grid-row:span 4;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;box-shadow:inset 0 0 0 4px rgba(255,255,255,.35)}
+.plate svg{width:28px;height:28px}
+.dish b{font:400 22px/1.15 var(--display);padding-top:3px}
+.dish .kind{font-size:15px;color:#7a5240;line-height:1.35}
+.dish .ing{font:400 13px/1.45 var(--mono);color:#8a6250}
+.dish .yr{font-weight:800;font-size:14px;color:var(--peacock)}
+.pick{display:inline-block;background:var(--rani);color:#fff;border-radius:99px;font-size:13px;font-weight:800;padding:1px 9px;margin-left:6px;vertical-align:2px}
+.recipe{position:fixed;inset:0;z-index:6;display:flex;padding:calc(78px + env(safe-area-inset-top,0px)) 16px 36px;background:rgba(10,40,42,.55);overflow-y:auto}
+.recipe article{--r:-1deg;margin:auto;width:min(580px,100%);padding:30px 30px 26px;transform:rotate(-1deg)}
+.recipe h3{font:400 clamp(30px,4vw,40px)/1.05 var(--display);margin:0}
+.recipe .kind{color:#7a5240;margin:4px 0 14px}
+.recipe h4{font:400 20px/1.2 var(--display);margin:18px 0 6px;color:var(--rani)}
+.recipe ol{margin:0;padding-left:22px}
+.recipe li{margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0;list-style:none}
+.chips li{background:#f3dfc2;border-radius:99px;padding:3px 11px;font:400 13px/1.5 var(--mono);margin:0}
+.recipe .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+
+/* resume: the receipt printer */
+.print{display:flex;flex-direction:column;align-items:center;margin:auto}
+.printer{position:relative;z-index:1;width:min(370px,88vw);height:62px;border-radius:20px 20px 12px 12px;background:linear-gradient(#54423d,#2e2321);box-shadow:0 18px 40px rgba(20,6,2,.5);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.printer::after{content:"";position:absolute;left:24px;right:24px;bottom:9px;height:6px;border-radius:9px;background:#120c0a}
+.led{width:10px;height:10px;border-radius:50%;background:#7de38f;box-shadow:0 0 10px #7de38f}
+.again{min-height:36px;border-radius:999px;border:1px solid rgba(255,243,227,.35);background:transparent;color:var(--text);font-size:14px;font-weight:700;padding:4px 14px}
+.slip{width:min(330px,80vw);margin-top:-14px;max-height:0;overflow:hidden;transition:max-height 2.8s steps(28)}
+.slip.go{max-height:3000px}
+.receipt{background:#fffaf0;color:#3a2a22;font:400 13.5px/1.55 var(--mono);padding:34px 20px 34px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
+.receipt img{display:block;width:64px;height:64px;margin:0 auto 8px}
+.receipt .c{text-align:center;margin:0 0 10px}
+.receipt .big{font:400 24px/1.1 var(--display);color:var(--ink)}
+.receipt h3{font:500 14px/1 var(--mono);margin:18px 0 8px;padding-bottom:6px;border-bottom:1px dashed #b9a596}
+.receipt ul{list-style:none;margin:0;padding:0}
+.receipt li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:9px}
+.receipt li small{display:block;color:#7d6a5e;font-size:13px;line-height:1.45}
+.receipt li b{font-weight:500;white-space:nowrap}
+.receipt .row{display:flex;justify-content:space-between;gap:10px;margin:0}
+.receipt .total{font-weight:500;font-size:15px;margin:12px 0}
+.receipt hr{border:0;border-top:1px dashed #b9a596;margin:12px 0}
+.barcode{height:46px;margin:14px 10px 10px;background:repeating-linear-gradient(90deg,#3a2a22 0 2px,transparent 2px 4px,#3a2a22 4px 7px,transparent 7px 8px,#3a2a22 8px 9px,transparent 9px 12px)}
+
+/* say hi: message in a bottle */
+.letter{--r:-1deg;width:min(540px,100%);padding:30px 28px 26px;background:linear-gradient(90deg,rgba(120,70,30,.09),transparent 7%,transparent 93%,rgba(120,70,30,.09)),#f8ead0}
+.letter h2{font:400 clamp(30px,4vw,38px)/1.05 var(--display);margin:0 96px 8px 0}
+.letter>p{margin:0 96px 6px 0}
+.letter label{display:block;font-weight:800;font-size:15px;margin:14px 0 5px}
+.letter input,.letter textarea{width:100%;font:16px/1.45 var(--body);padding:11px 14px;border-radius:14px;border:2px solid #e3c9a6;background:#fffaf1;color:var(--ink);resize:vertical}
+.letter input:focus,.letter textarea:focus{border-color:var(--rani);outline:none}
+.letter .btn{margin-top:16px}
+.stamp{position:absolute;right:22px;top:22px;width:76px;height:90px;border:3px dotted var(--rani);border-radius:10px;background:#fff8ec var(--mandala) center/60px no-repeat;transform:rotate(6deg)}
+.links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-weight:700}
+
+/* simba: staff card */
+.idcard{--r:1.5deg;width:min(460px,100%);overflow:hidden}
+.idcard header{display:flex;justify-content:space-between;align-items:center;background:var(--peacock);color:var(--paper);font:400 21px/1 var(--display);padding:18px 22px 13px}
+.idcard header span{width:58px;height:12px;border-radius:99px;background:rgba(0,0,0,.35)}
+.id-body{position:relative;display:grid;grid-template-columns:128px minmax(0,1fr);gap:20px;padding:22px}
+.id-body::after{content:"";position:absolute;right:-70px;bottom:-70px;width:210px;height:210px;background:var(--mandala) center/contain no-repeat;opacity:.16;pointer-events:none}
+.portrait{width:128px;height:150px;border-radius:18px;background:#ffe3c4;border:2px solid #f0c9a0;display:grid;place-items:center}
+.portrait svg{width:104px;height:104px}
+.idcard dl{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:0;font-size:15px;align-content:start}
+.idcard dt{color:#8a6250}
+.idcard dd{margin:0;font-weight:800}
+.id-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:0 22px 22px}
+
+/* a painted finish over the 3D: a soft vignette and a little paper grain */
+.film{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 120% 90% at 50% 45%,transparent 58%,rgba(58,24,12,.26))}
+.film::after{content:"";position:absolute;inset:0;opacity:.09;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* simba and the record player: the card sits beside the 3D object so you can still touch it */
+.view.side{background:none;pointer-events:none}
+.view.side>article{pointer-events:auto;margin:auto clamp(16px,5vw,72px) auto auto}
+.pet-help{margin:0;padding:0 22px 16px;font-size:15px;color:#7a5240}
+.crate{width:min(420px,100%);overflow:hidden}
+.crate header{background:#5a2414;color:var(--paper);font:400 21px/1 var(--display);padding:18px 22px 13px}
+#now{margin:14px 22px 2px;font-weight:800;color:var(--rani)}
+.records{list-style:none;margin:0;padding:8px 14px;display:grid;gap:8px}
+.record{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;background:#fff8ec;border:2px solid transparent;border-radius:16px;padding:8px;color:var(--ink)}
+.record:hover{border-color:#f0c9a0}
+.record[aria-pressed=true]{border-color:var(--c);background:#fff}
+.sleeve{width:56px;height:56px;border-radius:12px;background:radial-gradient(circle at 66% 50%,#2a1d18 0 7%,var(--c) 7.5% 13%,#1b1412 13.5% 44%,transparent 45%),var(--c)}
+.record b{display:block;font:400 18px/1.15 var(--display)}
+.record small{display:block;font-size:13.5px;color:#7a5240;line-height:1.35}
+.crate .id-foot{padding:8px 22px 20px}
+.listen{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 22px 4px}
+.listen .btn{min-height:42px;font-size:17px;padding:10px 18px 7px}
+.listen a:not(.btn){font-weight:800;color:#b03c63}
+[lang=ar]{font-family:"Geeza Pro","Noto Naskh Arabic",serif}
+/* guest book: a notebook kept by the campfire, under a strip of sadu weaving */
+.gbook{--r:.8deg;width:min(620px,100%);padding:56px 30px 26px;overflow:hidden;background:#fbf0dc}
+.gbook::before{content:"";position:absolute;left:0;right:0;top:0;height:32px;background:var(--sadu) left center/auto 100%}
+.gbook h2{font:400 clamp(30px,4vw,38px)/1.1 var(--display);margin:0 0 6px}
+.gbook h2 span{display:inline-block;margin-inline-start:10px;font-weight:700;font-size:.6em;color:var(--peacock)}
+.gbook>p{margin:0 0 4px}
+.gbook label{display:block;font-weight:800;font-size:15px;margin:12px 0 5px}
+.gbook input,.gbook textarea{width:100%;font:16px/1.45 var(--body);padding:10px 13px;border-radius:14px;border:2px solid #e3c9a6;background:#fffaf1;color:var(--ink);resize:vertical}
+.gbook input:focus,.gbook textarea:focus{border-color:var(--rani);outline:none}
+.gbook .btn{margin-top:12px}
+#gb-status{margin:16px 0 0}
+.gb-list{list-style:none;margin:6px 0 0;padding:0}
+.gb-entry{padding:14px 0 12px;border-top:1px dashed #d8bf9c}
+.gb-meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:0;font-size:15px}
+.gb-meta time{font-size:13px;color:#8a6250}
+.gb-text{margin:2px 0 6px;font:400 19px/1.45 var(--hand);overflow-wrap:anywhere;white-space:pre-line}
+.gb-replies{list-style:none;margin:0 0 6px;padding:0 0 0 16px;border-left:2px solid #ecd6b6}
+.gb-replies .gb-text{font-size:17px}
+.gb-reply{padding:4px 0}
+.gb-acts{display:flex;gap:8px}
+.gb-rform{display:grid;gap:6px;margin-top:8px}
+.gb-rform .btn{justify-self:start;margin-top:0}
+.gb-del{border-color:#a8584a;color:#a8584a}
+@media (max-aspect-ratio:9/10){
+  .view.side{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .view.side>article{margin:auto auto 0;width:100%}
+  #v-simba .portrait{display:none}
+  #v-simba .id-body{grid-template-columns:1fr;padding:16px 20px 10px}
+  .records{grid-template-columns:1fr 1fr}
+  .record{grid-template-columns:44px minmax(0,1fr);gap:8px}
+  .sleeve{width:44px;height:44px}
+  .record b{font-size:16px}
+  .listen{margin-inline:16px}
+}
+@media (max-width:640px){
+  .label{font-size:14px;padding:7px 12px 5px 8px;min-height:34px}
+  .label svg{width:16px;height:16px}
+  .hint{top:calc(78px + env(safe-area-inset-top,0px));font-size:13px}
+  #stop-name{min-width:120px;font-size:16px}
+  .note{padding:28px 22px 22px 40px}.note::before{left:26px}
+  .id-body{grid-template-columns:1fr}
+  .letter h2,.letter>p{margin-right:0}.stamp{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-lotus" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3c2.4 3.2 2.4 8.6 0 13-2.4-4.4-2.4-9.8 0-13zM12 16c-3.4-.6-6.4-3.6-6.8-8 3.4.8 6 3.6 6.8 8zm0 0c3.4-.6 6.4-3.6 6.8-8-3.4.8-6 3.6-6.8 8zM12 17.5c-4 .4-8-1.4-9.5-4.6 3.4-.6 6.8.8 9.5 4.6zm0 0c4 .4 8-1.4 9.5-4.6-3.4-.6-6.8.8-9.5 4.6zM6 20h12"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.7 1.2 5.3 3 1.6-1.8 3.1-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></symbol>
+</svg>
+
+<canvas id="scene" class="scene" aria-label="A sunset beach promenade in Sharjah ending at a small shawarma cafeteria with an orange cat on the counter"></canvas>
+<div class="film" aria-hidden="true"></div>
+
+<div id="loading" class="loading">
+  <div class="load-mid">
+    <img id="load-mandala" class="load-mandala" alt="" hidden>
+    <h1 class="load-name">asma</h1>
+    <p class="load-sub">sunset at burj cafeteria · al heera beach</p>
+    <button type="button" id="enter" class="enter" disabled>enter</button>
+    <div class="bar-track" aria-hidden="true"><b id="load-bar"></b></div>
+    <span id="load-pct" class="load-pct">0%</span>
+  </div>
+  <p id="load-text" class="load-text" aria-live="polite">lighting the diyas…</p>
+</div>
+
+<div id="hud" class="hud" hidden>
+  <div id="labels" class="labels"></div>
+  <div id="tip" class="tip" hidden></div>
+  <header class="top"><button type="button" id="brand" class="brand">Asma Imran<small>burj cafeteria · sharjah ↔ islamabad</small></button></header>
+  <p id="hint" class="hint">pick a label · pet simba · drag to look around</p>
+  <nav id="stops" class="stops" aria-label="Look around">
+    <div class="stop-row">
+      <button type="button" id="prev" class="arrow" aria-label="Look left">‹</button>
+      <span id="stop-name">burj cafeteria</span>
+      <button type="button" id="next" class="arrow" aria-label="Look right">›</button>
+    </div>
+    <div id="dots" class="dots"></div>
+  </nav>
+  <footer class="foot">
+    <div class="group">
+      <button type="button" id="hint-btn" class="icon" aria-label="Show what you can open" title="Show what you can open">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+      </button>
+      <button type="button" id="sound" class="icon" aria-pressed="false" aria-label="Sound: simba's lullaby, the sea and the campfire" title="Sound">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/><line class="off" x1="2" x2="22" y1="2" y2="22"/></svg>
+      </button>
+      <button type="button" id="time" class="icon" aria-pressed="false" aria-label="Skip to night" title="Sunset fades to night by itself; tap to skip">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4"/></svg>
+      </button>
+    </div>
+    <div class="group">
+      <a class="icon" href="https://github.com/asmaic" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+      </a>
+      <button type="button" id="copy-mail" class="icon" aria-label="Copy my email address" title="Copy email: asmaimran2003@gmail.com">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="3"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<button type="button" id="back" class="back" hidden>← back to the stand</button>
+
+<nav id="quick" class="quick" aria-label="Sections" hidden>
+  <button type="button" data-go="about">about me</button>
+  <button type="button" data-go="projects">projects</button>
+  <button type="button" data-go="resume">resume</button>
+  <button type="button" data-go="simba">simba</button>
+  <button type="button" data-go="say-hi">say hi</button>
+  <button type="button" data-go="music">music</button>
+  <button type="button" data-go="guest-book">guest book</button>
+</nav>
+
+<!-- about: a note left on the counter -->
+<div class="view" id="v-about" role="dialog" aria-label="About me" hidden>
+  <article class="note paper">
+    <div class="chai" aria-hidden="true"></div>
+    <h2 tabindex="-1" data-focus>hello!! welcome to my little corner of the beach.</h2>
+    <p>i'm asma, a computer science student at NUST in islamabad. i grew up in sharjah, between the sea and the towers on al heera beach, where the best evenings ended with a shawarma while the sun went down over the water.</p>
+    <p>i build interfaces for things that matter: hospital queues, clinician dashboards, tools for research labs. i care about soft motion, clear words and screens that feel kind to use.</p>
+    <p>i love mandalas, lotuses and tigers, which explains the decor. the stand is run by simba, my orange cat. he is a small tiger, and he will tell you so.</p>
+    <footer><span class="sig">— asma</span><span data-simba></span></footer>
+  </article>
+</div>
+
+<!-- projects: the menu board -->
+<div class="view" id="v-projects" role="dialog" aria-label="Projects" hidden>
+  <section class="board">
+    <h2 tabindex="-1" data-focus>today's menu</h2>
+    <p>projects, made fresh. pick a dish to see how it's made.</p>
+    <div id="dishes" class="dishes"></div>
+  </section>
+  <div id="recipe" class="recipe" hidden>
+    <article class="paper">
+      <h3 id="r-name" tabindex="-1"></h3>
+      <p id="r-kind" class="kind"></p>
+      <p id="r-blurb"></p>
+      <h4>how it's made</h4>
+      <ol id="r-steps"></ol>
+      <h4>ingredients</h4>
+      <ul id="r-stack" class="chips"></ul>
+      <div class="row"><button type="button" id="r-back" class="btn">back to the menu</button><span id="r-year" class="small"></span></div>
+    </article>
+  </div>
+</div>
+
+<!-- resume: the receipt printer -->
+<div class="view" id="v-resume" role="dialog" aria-label="Resume" hidden>
+  <div class="print">
+    <div class="printer"><span class="led" aria-hidden="true"></span><button type="button" id="again" class="again" data-focus>print again</button></div>
+    <div id="slip" class="slip">
+      <div class="receipt">
+        <img class="mandala-img" alt="">
+        <p class="c"><span class="big">Burj Cafeteria</span><br><span lang="ar">كافتيريا البرج</span><br>al heera beach, sharjah ↔ islamabad</p>
+        <p class="row"><span>order #2026</span><span>table: you</span></p>
+        <h3>education</h3>
+        <ul>
+          <li><span>1× BS computer science<small>NUST SEECS, Islamabad</small></span><b>2023–now</b></li>
+          <li><span>1× cambridge A-levels<small>computer science, physics, maths, english: all A · Dubai, UAE</small></span><b>2020–22</b></li>
+        </ul>
+        <h3>work</h3>
+        <ul>
+          <li><span>1× senior developer<small>Bitsym (Neem) · Next.js healthcare booking platform with Supabase auth, three role-based dashboards, protected routes, and a Moodle payment-gateway plugin in PHP</small></span><b>2025–26</b></li>
+        </ul>
+        <h3>research</h3>
+        <ul>
+          <li><span>1× AI security research intern<small>Optical Network and Technologies Lab, NUST · LangGraph alert triage on Llama-3.1-8B</small></span><b>2026</b></li>
+          <li><span>1× PakHeart-AI<small>final year project · deep learning for ECG diagnosis · clinical demo dashboard</small></span><b>2026–now</b></li>
+          <li><span>1× AI intern<small>Centre for Artificial Intelligence, University of Wollongong · CNN plant disease classifier</small></span><b>2024–25</b></li>
+        </ul>
+        <h3>awards</h3>
+        <ul>
+          <li><span>1st place<small>Trillet Voice Hackathon for Social Impact · PKR 50,000</small></span><b>2025</b></li>
+          <li><span>runner-up<small>Build with AI, Google TAG'25 · a web-based AI news channel</small></span><b>2025</b></li>
+          <li><span>Pearson Student Excellence Award</span><b></b></li>
+          <li><span>executive and module head<small>NUST Science Society · events with 2,000+ participants</small></span><b>2023–25</b></li>
+        </ul>
+        <h3>spices</h3>
+        <p>React 19 · Next.js · TypeScript · Tailwind v4 · Framer Motion · Zustand · Zod · Vite · Vitest · shadcn/ui · FastAPI · Python · Supabase · PostgreSQL · LangGraph · Docker · Git</p>
+        <hr>
+        <p class="row total"><span>total</span><span>1 developer, extra garlic</span></p>
+        <p class="c">shukriya! come again ♥</p>
+        <div class="barcode" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- say hi: the message in a bottle -->
+<div class="view" id="v-say-hi" role="dialog" aria-label="Say hi" hidden>
+  <article class="letter paper">
+    <div class="stamp" aria-hidden="true"></div>
+    <h2 tabindex="-1" data-focus>a message in a bottle</h2>
+    <p>you found it! write something back and the tide will carry it to me.</p>
+    <form id="mail-form">
+      <label for="c-name">your name</label>
+      <input id="c-name" name="name" autocomplete="name">
+      <label for="c-msg">your message</label>
+      <textarea id="c-msg" name="message" rows="4"></textarea>
+      <a id="mail-go" class="btn" href="mailto:asmaimran2003@gmail.com">open it in my email app</a>
+    </form>
+    <p class="small">this opens your own email app with the note filled in. if nothing opens, write to <b>asmaimran2003@gmail.com</b> <button type="button" id="copy-mail2" class="chip">copy</button></p>
+    <p class="links"><a href="https://github.com/asmaic" target="_blank" rel="noopener">github.com/asmaic</a></p>
+  </article>
+</div>
+
+<!-- simba: staff card -->
+<div class="view side" id="v-simba" role="dialog" aria-label="Simba" hidden>
+  <article class="idcard paper">
+    <header>burj cafeteria · staff <span aria-hidden="true"></span></header>
+    <div class="id-body">
+      <div class="portrait" data-simba></div>
+      <dl>
+        <dt>name</dt><dd>Simba</dd>
+        <dt>role</dt><dd>head of security and quality control</dd>
+        <dt>species</dt><dd>orange cat (small tiger, allegedly)</dd>
+        <dt>shift</dt><dd>whenever the counter is warm</dd>
+        <dt>likes</dt><dd>head scratches</dd>
+        <dt>dislikes</dt><dd>the sea, tail grabs</dd>
+      </dl>
+    </div>
+    <p class="pet-help">stroke his head to pet him. he purrs when you find the spot.</p>
+    <div class="id-foot"><button type="button" id="pet" class="btn" data-focus>pet simba</button><span id="pets" class="small"></span></div>
+  </article>
+</div>
+
+<!-- music: the record player to the right of the stand -->
+<div class="view side" id="v-music" role="dialog" aria-label="Record player" hidden>
+  <article class="crate paper">
+    <header tabindex="-1" data-focus>the record player</header>
+    <p id="now" aria-live="polite">the needle is up. pick a record</p>
+    <p id="listen" class="listen" hidden><a id="sp" class="btn" target="_blank" rel="noopener">play it on spotify ↗</a><a id="yt" target="_blank" rel="noopener">or on youtube ↗</a></p>
+    <ul id="records" class="records"></ul>
+    <div class="id-foot"><button type="button" id="play" class="chip" disabled>lift the needle</button><span class="small">the lullaby plays here; the others open on spotify or youtube</span></div>
+  </article>
+</div>
+
+<!-- guest book: kept by the campfire -->
+<div class="view" id="v-guest-book" role="dialog" aria-label="Guest book" hidden>
+  <article class="gbook paper">
+    <h2 tabindex="-1" data-focus>the guest book <span lang="ar">سجل الزوار</span></h2>
+    <p>pull up a cushion by the fire and leave a note. whatever you write stays in the book for everyone who visits after you.</p>
+    <form id="gb-form" hidden>
+      <label for="gb-name">your name</label>
+      <input id="gb-name" maxlength="40" autocomplete="name">
+      <label for="gb-text">your note</label>
+      <textarea id="gb-text" rows="3" maxlength="400" required></textarea>
+      <button type="submit" id="gb-send" class="btn">sign the book</button>
+    </form>
+    <p id="gb-ro" class="small" hidden><span id="gb-ro-text">only people asma has invited can write in this book, so the pen won't work for you.</span> <button type="button" class="chip" data-go="say-hi">leave a note in the bottle instead</button></p>
+    <p id="gb-status" class="small" aria-live="polite">opening the book…</p>
+    <ol id="gb-list" class="gb-list"></ol>
+  </article>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<noscript><div class="quick" style="flex-direction:column;text-align:center"><h1>Asma Imran</h1><p>Computer science at NUST, Islamabad. Frontend and AI interfaces.</p><p><a href="https://github.com/asmaic">GitHub</a> · asmaimran2003@gmail.com</p></div></noscript>
+
+<script>
+// if the 3D module never arrives (blocked CDN, very old browser), say so instead of spinning forever
+setTimeout(function(){ if(!window.__ready){ var t=document.getElementById('load-text'); if(t) t.textContent='the beach is taking a while to load. check your connection and refresh.'; } },20000);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const INK='#4b2a1c', ORANGE='#f08a3c', CREAM='#fcf1dd', RANI='#e2507f', PEACOCK='#17707a', MARIGOLD='#f7a928', SAFFRON='#ff7a3d', GOLD='#d9a441', LEAF='#5f9a4e';
+const V = (x,y,z) => new THREE.Vector3(x,y,z);
+const S = V(2,0,-10);            // the stand
+const SUN = V(-210,12,-190);
+const MOSQUE = V(31.5,0,-31.5);   // right of the stand, where it fills the view toward the record player     // setting low over the gulf, off to the left of the stand
+const lerp = (a,b,k) => a+(b-a)*k;
+const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+const frame = () => new Promise(r => requestAnimationFrame(() => r()));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let seed = 11; const rnd = () => (seed = seed*16807 % 2147483647) / 2147483647;
+const wave = (x,z,t) => Math.sin(x*.18+t*.9)*.12 + Math.sin(z*.23-t*1.1)*.1 + Math.sin((x+z)*.5+t*1.7)*.04;
+
+/* ---------- content ---------- */
+const dishes = [
+  {name:'Awaaz-OPD', kind:'hospital operations app', year:'2026', pick:"AICON'26", c:RANI,
+   stack:['Next.js 16','TypeScript','Framer Motion','Zustand','Zod','Tailwind v4','shadcn/ui','react-leaflet','Vitest'],
+   blurb:'A four-screen app for outpatient departments: Urdu voice intake, a live triage queue dashboard, a doctor review screen and an outbreak explorer. Built for AICON\'26 Build with AI, Health Operations.',
+   steps:['Built on the Next.js App Router and animated with Framer Motion (AnimatePresence and shared layout transitions), honouring prefers-reduced-motion.','UI from shadcn/ui and Base UI on Tailwind v4, with skeleton loading, toasts and error fallbacks.','Client state in a persisted Zustand store behind Zod-typed contracts; live case geography mapped with react-leaflet.','Shipped under TypeScript strict with ESLint and Vitest tests.']},
+  {name:'PakHeart-AI', kind:'deep learning for ECG diagnosis', year:'2026 – now', pick:'final year project', c:SAFFRON,
+   stack:['Python','deep learning','dashboards','bootstrap statistics'],
+   blurb:'My final year project at NUST, in a team of three, supervised by Dr. Tauseef ur Rehman.',
+   steps:['Built the clinical demo dashboard and the team\'s progress page: a five-step progress rail, a verdict card, a six-model side-by-side comparison and an illustrated glossary.','Written for clinicians rather than engineers, and generated from the experiment artifacts so the pages cannot drift from the runs behind them.','Own domain adaptation and population-gap analysis, reported with paired bootstrap confidence intervals.']},
+  {name:'Alert triage', kind:'AI security research, ONT Lab', year:'2026', c:PEACOCK,
+   stack:['LangGraph','Llama-3.1-8B','Streamlit','Python'],
+   blurb:'Research at the Optical Network and Technologies Lab, SEECS, NUST, supervised by Dr. Rana Abu Bakar and Hafiz Mati Ur Rahman.',
+   steps:['Built a 3-node LangGraph pipeline on Llama-3.1-8B to triage network security alerts, raising macro-F1 from 0.386 to 0.750 on a 300-alert stratified sample.','Built the Streamlit review interface with a human-in-the-loop checkpoint, so an analyst can inspect and override each verdict.']},
+  {name:'BataoLens', kind:'multimodal visual question answering', year:'2026', c:'#8a5cc2',
+   stack:['React 18','Vite','FastAPI','LLaVA'],
+   blurb:'Ask a question about an image and read the answer as it streams in.',
+   steps:['Built the React frontend: image upload, a retrieval context panel and token-by-token streamed answers rendered live from a server-sent stream.']},
+  {name:'Binged', kind:'AI-powered movie recommendations', year:'2025', c:'#d9503a',
+   stack:['React','Vite','Tailwind CSS','PostgreSQL','SMTP'],
+   blurb:'A movie recommendation web app with playlists, matching between users and an AI assistant.',
+   steps:['Built the full dynamic frontend: playlist creation and sharing, compatibility-based matching between users and a chat interface for the in-app AI assistant.','Wired it to a PostgreSQL backend with a complete authentication flow, including a custom SMTP server for email signup verification.']},
+  {name:'Tray labeller', kind:'greenhouse dataset tool', year:'2026', c:'#4f8a5b',
+   stack:['HTML','CSS','JavaScript'],
+   blurb:'A direct-manipulation editor in the browser for a plant-tracking dataset.',
+   steps:['Drag grid corners to correct a detected tray outline; shift-drag to move a whole outline.','Copy one correction across all 22 days and export the corrected geometry.']},
+  {name:'Urdu–English assistant', kind:'demo and results dashboard', year:'2026', c:GOLD,
+   stack:['Gradio','custom HTML/CSS'],
+   blurb:'The interface for a CS 417 semester project.',
+   steps:['Four views: live chat, side-by-side model comparison, a results dashboard with interactive charts and per-bar hover detail, and a plain-language explainer.']},
+];
+
+const spots = [
+  {id:'about',    text:'about me', at:V(S.x-1.85,1.75,S.z+1.0), cam:V(S.x-1.4,2.4,S.z+2.6), look:V(S.x-1.6,1.3,S.z+.95), range:28},
+  {id:'projects', text:'projects', at:V(S.x+.2,3.25,S.z-1.8),  cam:V(S.x+.2,2.3,S.z+2.0),   look:V(S.x+.2,2.45,S.z-1.8), range:28},
+  {id:'resume',   text:'resume',   at:V(S.x-.2,1.75,S.z+.95),   cam:V(S.x-.1,2.3,S.z+2.6),   look:V(S.x-.2,1.4,S.z+.9),  range:28},
+  {id:'simba',    text:'simba',    at:V(S.x+1.75,2.5,S.z+1.0),cam:V(S.x+2.0,2.1,S.z+2.8),  look:V(S.x+1.75,1.8,S.z+1.0),range:28},
+  {id:'say-hi',   text:'say hi',   at:V(-5.8,.95,-1.3),        cam:V(-3.9,1.55,.9),         look:V(-5.8,.2,-1.3),       range:22},
+  {id:'music',    text:'music',    at:V(7,1.8,-7.2),            range:22},   // placed properly once the record player is built
+  {id:'guest-book', text:'guest book', at:V(-3.5,1.2,-6.1),     range:22},   // placed properly once the camp is built
+];
+// the record crate: simba's lullaby is played live by the page; her records can't be carried, so they open on Spotify or YouTube
+const tracks = [
+  {name:"simba's lullaby",       by:'harp and music box, played right here', c:'#d78a86', here:true},
+  {name:'Violet',                by:'Majid Jordan', c:'#7a5cc2'},
+  {name:'Cherish the Day',       by:'Sade',         c:'#c98a3a'},
+  {name:'Ah W Noss',             by:'Nancy Ajram',  c:RANI,    ar:'آه ونص'},
+  {name:'Nassam Alayna El Hawa', by:'Fairouz',      c:PEACOCK, ar:'نسّم علينا الهوى'},
+];
+const songURL = (r,yt) => yt ? 'https://www.youtube.com/results?search_query='+encodeURIComponent(r.name+' '+r.by) : 'https://open.spotify.com/search/'+encodeURIComponent(r.name+' '+r.by);
+const stops = [
+  {name:'the sea',          pos:V(2.6,2.5,-.5),  look:V(-9,1.8,-6)},
+  {name:'the camp',         pos:V(.9,2.3,-2.2),  look:V(-3.4,.55,-4.6)},
+  {name:'burj cafeteria',   pos:V(2.5,3.0,2.6),  look:V(1.4,1.85,-10)},   // stepped back, so the camp and the record player show at the edges
+  {name:'the record player',pos:V(3.9,2.2,-2.6), look:V(7,1,-7.2)},
+];
+const HOME = 2;
+const loadLines = ['lighting the diyas…','stringing the marigolds…','warming the shawarma…','waking simba (carefully)…','drawing the rangoli…','the tide is coming in…'];
+
+/* ---------- 2D art, shared by textures and the page ---------- */
+function cv(w,h,draw){ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); return c; }
+
+function drawMandala(x,R,cols,line=INK){
+  x.save(); x.lineJoin='round'; x.strokeStyle=line; x.lineWidth=Math.max(1,R*.012);
+  const rings=[[8,.12,.3],[12,.26,.48],[16,.44,.66],[24,.62,.84],[32,.8,.98]];
+  for(let ri=rings.length-1; ri>=0; ri--){
+    const [n,a,b]=rings[ri], r0=a*R, r1=b*R, w=Math.PI*(r0+r1)/n*.8, m=(r0+r1)/2;
+    x.fillStyle=cols[ri%cols.length];
+    for(let k=0;k<n;k++){ x.save(); x.rotate((k+(ri%2)*.5)*2*Math.PI/n); x.beginPath(); x.moveTo(0,r0); x.quadraticCurveTo(w,m,0,r1); x.quadraticCurveTo(-w,m,0,r0); x.fill(); x.stroke(); x.restore(); }
+  }
+  x.fillStyle=line;
+  for(let k=0;k<48;k++){ const a=k*Math.PI/24; x.beginPath(); x.arc(Math.cos(a)*R*.99,Math.sin(a)*R*.99,R*.012,0,7); x.fill(); }
+  x.fillStyle=cols[1]; x.beginPath(); x.arc(0,0,R*.13,0,7); x.fill(); x.stroke();
+  x.fillStyle=cols[0]; x.beginPath(); x.arc(0,0,R*.06,0,7); x.fill();
+  x.restore();
+}
+function drawLotus(x,cx,cy,r,fill=RANI,light='#f9b6cb'){
+  x.save(); x.translate(cx,cy); x.lineWidth=r*.06; x.strokeStyle=INK; x.lineJoin='round';
+  for(const [a,l,c] of [[-1.1,.8,fill],[1.1,.8,fill],[-.55,.95,light],[.55,.95,light],[0,1,fill]]){
+    x.save(); x.rotate(a); x.fillStyle=c; x.beginPath(); x.moveTo(0,0); x.quadraticCurveTo(r*.34,-r*l*.55,0,-r*l); x.quadraticCurveTo(-r*.34,-r*l*.55,0,0); x.fill(); x.stroke(); x.restore();
+  }
+  x.fillStyle=LEAF; x.beginPath(); x.ellipse(0,r*.08,r*.7,r*.14,0,0,7); x.fill(); x.stroke();
+  x.restore();
+}
+function tigerFace(x,cx,cy,r){
+  x.save(); x.translate(cx,cy); x.lineJoin='round'; x.lineCap='round'; x.strokeStyle=INK; x.lineWidth=r*.07;
+  for(const s of [-1,1]){ x.fillStyle=ORANGE; x.beginPath(); x.arc(s*r*.62,-r*.68,r*.28,0,7); x.fill(); x.stroke(); x.fillStyle='#f7c1a8'; x.beginPath(); x.arc(s*r*.62,-r*.66,r*.13,0,7); x.fill(); }
+  x.fillStyle=ORANGE; x.beginPath(); x.ellipse(0,0,r,r*.9,0,0,7); x.fill(); x.stroke();
+  x.fillStyle=CREAM; for(const s of [-1,1]){ x.beginPath(); x.ellipse(s*r*.3,r*.4,r*.36,r*.28,0,0,7); x.fill(); }
+  x.lineWidth=r*.09; x.beginPath();
+  x.moveTo(0,-r*.86); x.lineTo(0,-r*.52);
+  x.moveTo(-r*.3,-r*.8); x.quadraticCurveTo(-r*.2,-r*.62,-r*.12,-r*.46);
+  x.moveTo(r*.3,-r*.8); x.quadraticCurveTo(r*.2,-r*.62,r*.12,-r*.46);
+  for(const s of [-1,1]){ x.moveTo(s*r*.97,-r*.12); x.lineTo(s*r*.68,-r*.04); x.moveTo(s*r*.93,r*.14); x.lineTo(s*r*.66,r*.1); }
+  x.stroke();
+  for(const s of [-1,1]){ x.fillStyle='#ffd23f'; x.lineWidth=r*.05; x.beginPath(); x.ellipse(s*r*.36,-r*.14,r*.16,r*.11,s*.25,0,7); x.fill(); x.stroke(); x.fillStyle=INK; x.beginPath(); x.arc(s*r*.36,-r*.14,r*.055,0,7); x.fill(); }
+  x.fillStyle=RANI; x.beginPath(); x.moveTo(-r*.13,r*.2); x.lineTo(r*.13,r*.2); x.lineTo(0,r*.34); x.closePath(); x.fill();
+  x.lineWidth=r*.05; x.beginPath(); x.moveTo(0,r*.34); x.lineTo(0,r*.44); x.moveTo(-r*.2,r*.5); x.quadraticCurveTo(-r*.05,r*.6,0,r*.44); x.quadraticCurveTo(r*.05,r*.6,r*.2,r*.5); x.stroke();
+  x.fillStyle=INK; for(const s of [-1,1]) for(const [dx,dy] of [[.22,.36],[.32,.42],[.25,.5]]){ x.beginPath(); x.arc(s*r*dx,r*dy,r*.028,0,7); x.fill(); }
+  x.restore();
+}
+function drawTiger(x,cx,cy,s){
+  x.save(); x.translate(cx,cy); x.lineJoin='round'; x.lineCap='round';
+  x.strokeStyle=INK; x.lineWidth=s*.15; x.beginPath(); x.moveTo(-s*.9,-s*.1); x.bezierCurveTo(-s*1.5,-s*.2,-s*1.45,-s*.9,-s*1.15,-s*.95); x.stroke();
+  x.strokeStyle=ORANGE; x.lineWidth=s*.09; x.stroke();
+  x.strokeStyle=INK; x.lineWidth=s*.05; x.fillStyle=ORANGE;
+  for(const lx of [-.72,-.42,.32,.62]){ x.beginPath(); x.roundRect(s*lx-s*.1,s*.05,s*.2,s*.52,s*.08); x.fill(); x.stroke(); }
+  x.beginPath(); x.ellipse(0,0,s,s*.42,0,0,7); x.fill(); x.stroke();
+  x.fillStyle=CREAM; x.beginPath(); x.ellipse(0,s*.2,s*.7,s*.16,0,0,Math.PI); x.fill();
+  x.lineWidth=s*.07;
+  for(let i=-3;i<=3;i++){ const px=i*s*.24; x.beginPath(); x.moveTo(px-s*.05,-s*.4); x.quadraticCurveTo(px+s*.09,-s*.2,px-s*.02,-s*.03); x.stroke(); }
+  tigerFace(x,s*1.0,-s*.34,s*.42);
+  x.restore();
+}
+function starPath(x,cx,cy,r){ x.beginPath(); for(let k=0;k<16;k++){ const a=k*Math.PI/8, rr=k%2?r*.6:r; x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr); } x.closePath(); }
+// an islamic star lattice: wood with star openings (cut out, or filled with light for a lantern)
+function latticeCv(wood,hole,filled){
+  return cv(256,256,(x,w) => {
+    x.fillStyle=wood; x.fillRect(0,0,w,w);
+    if(!filled) x.globalCompositeOperation='destination-out';
+    x.fillStyle=hole;
+    for(let i=0;i<=2;i++) for(let j=0;j<=2;j++){ starPath(x,i*128,j*128,42); x.fill(); }
+    for(let i=0;i<2;i++) for(let j=0;j<2;j++){ starPath(x,64+i*128,64+j*128,24); x.fill(); }
+  });
+}
+// al sadu, bedouin weaving: red and black chevrons between rows of horse-teeth triangles (asnan al khail)
+function drawSadu(x,w,h){
+  const R='#a5352c', K='#2b211d', W='#eee0c6', O='#c9963c';
+  const zig = (y,a,m) => [...Array(m+1)].map((_,j) => [j*w/m, y+(j%2 ? -a : a)]);
+  const top=h*.24, bot=h*.76, n=6, bh=(bot-top)/n, a=bh*.55;
+  x.fillStyle=K; x.fillRect(0,0,w,h);
+  x.save(); x.beginPath(); x.rect(0,top,w,bot-top); x.clip();
+  for(let k=-1;k<=n;k++){ const p = zig(top+k*bh,a,10), q = zig(top+(k+1)*bh,a,10).reverse(); x.fillStyle = k%2 ? K : R; x.beginPath(); [...p,...q].forEach(([u,v]) => x.lineTo(u,v)); x.closePath(); x.fill(); }
+  x.strokeStyle=W; x.lineWidth=h*.012; for(let k=0;k<=n;k++){ x.beginPath(); zig(top+k*bh,a,10).forEach(([u,v]) => x.lineTo(u,v)); x.stroke(); }
+  x.restore();
+  const teeth = (y,th,down) => { x.fillStyle=W; x.fillRect(0,y,w,th); x.fillStyle=K; const tw=w/24; for(let i=0;i<24;i++){ x.beginPath(); x.moveTo(i*tw,down?y:y+th); x.lineTo(i*tw+tw/2,down?y+th:y); x.lineTo((i+1)*tw,down?y:y+th); x.closePath(); x.fill(); } };
+  x.fillStyle=R; x.fillRect(0,h*.05,w,h*.07); x.fillRect(0,h*.88,w,h*.07);
+  teeth(h*.13,h*.09,false); teeth(h*.78,h*.09,true);
+  x.fillStyle=O; x.fillRect(0,h*.085,w,h*.014); x.fillRect(0,h*.9,w,h*.014);
+}
+const saduCv = cv(512,256,drawSadu);
+const simbaSVG = `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 46 30 12l22 22z" fill="#f08a3c" stroke="#4b2a1c" stroke-width="3" stroke-linejoin="round"/><path d="m98 46-8-34-22 22z" fill="#f08a3c" stroke="#4b2a1c" stroke-width="3" stroke-linejoin="round"/><path d="m29 38 3-16 11 11zM91 38l-3-16-11 11z" fill="#f7b7a3"/><ellipse cx="60" cy="67" rx="43" ry="38" fill="#f08a3c" stroke="#4b2a1c" stroke-width="3"/><path d="M60 31v13M48 33l3 11M72 33l-3 11M19 66h12M21 77l10-3M101 66H89M99 77l-10-3" stroke="#c4602a" stroke-width="5" stroke-linecap="round"/><ellipse cx="60" cy="85" rx="19" ry="13" fill="#fff3e6"/><ellipse cx="44" cy="62" rx="7.5" ry="8.5" fill="#8fd16a" stroke="#4b2a1c" stroke-width="2.5"/><ellipse cx="76" cy="62" rx="7.5" ry="8.5" fill="#8fd16a" stroke="#4b2a1c" stroke-width="2.5"/><ellipse cx="44" cy="62" rx="2.3" ry="6.2" fill="#2a1a12"/><ellipse cx="76" cy="62" rx="2.3" ry="6.2" fill="#2a1a12"/><path d="M55 78h10l-5 6z" fill="#e2507f"/><path d="M60 84v4m0 0q-5 5-9 1m9-1q5 5 9 1M41 87H18m23 5-20 5m58-10h23m-23 5 20 5" stroke="#4b2a1c" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
+$$('[data-simba]').forEach(e => e.innerHTML = simbaSVG);
+
+const mandalaCv = cv(512,512,(x,w) => { x.translate(w/2,w/2); drawMandala(x,w/2-8,[RANI,MARIGOLD,PEACOCK,SAFFRON,'#fff3e0']); });
+const mandalaURL = mandalaCv.toDataURL();
+// the same mandala in quieter colours, for the floor and walls
+const softMandalaCv = cv(512,512,(x,w) => { x.translate(w/2,w/2); drawMandala(x,w/2-8,['#d78a86','#e6b46a','#7fa69c','#e49a78','#f6e9d8'],'rgba(95,55,35,.35)'); });
+document.documentElement.style.setProperty('--mandala', `url(${mandalaURL})`);
+document.documentElement.style.setProperty('--sadu', `url(${saduCv.toDataURL()})`);
+$('#load-mandala').src = mandalaURL; $('#load-mandala').hidden = false;
+$$('.mandala-img').forEach(i => i.src = mandalaURL);
+
+/* ---------- page bits that work without 3D ---------- */
+const lotusIcon = '<svg aria-hidden="true"><use href="#i-lotus"/></svg>';
+$('#dishes').innerHTML = dishes.map((d,i) => `<button type="button" class="dish" data-dish="${i}" style="--c:${d.c}"><span class="plate">${lotusIcon}</span><b>${d.name}${d.pick?`<span class="pick">${d.pick}</span>`:''}</b><span class="kind">${d.kind}</span><span class="ing">${d.stack.slice(0,4).join(' · ')}</span><span class="yr">${d.year}</span></button>`).join('');
+$('#labels').innerHTML = spots.map(s => `<button type="button" class="label" data-go="${s.id}" hidden>${lotusIcon}<span>${s.text}</span></button>`).join('');
+$('#records').innerHTML = tracks.map((r,i) => `<li><button type="button" class="record" data-track="${i}" aria-pressed="false" style="--c:${r.c}"><span class="sleeve"></span><span><b>${r.name}</b><small>${r.by}${r.ar ? ` · <span lang="ar">${r.ar}</span>` : ''}</small></span></button></li>`).join('');
+$('#dots').innerHTML = stops.map((s,i) => `<button type="button" data-stop="${i}" aria-label="Look at ${s.name}"></button>`).join('');
+
+let lt = 0; const lineTimer = setInterval(() => { $('#load-text').textContent = loadLines[++lt % loadLines.length]; }, 1400);
+const setPct = p => { $('#load-bar').style.setProperty('--p', Math.round(p*100)+'%'); $('#load-pct').textContent = Math.round(p*100)+'%'; };
+
+/* ---------- renderer ---------- */
+const canvas = $('#scene');
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); } catch(e) { renderer = null; }
+const gl = !!renderer;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50,1,.1,1000);
+scene.fog = new THREE.Fog('#eea585',45,430);
+const pick = [];
+const tag = (obj,tip,go) => obj.traverse(o => { if(o.isMesh){ o.userData.tip=tip; if(go) o.userData.go=go; pick.push(o); } });
+
+function tex(c,rep){ const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } return t; }
+const mats = {};
+const M = (c,o) => o ? new THREE.MeshStandardMaterial({color:c,roughness:.8,...o}) : (mats[c] ||= new THREE.MeshStandardMaterial({color:c,roughness:.8}));
+const rb = (w,h,d,r=.06) => new RoundedBoxGeometry(w,h,d,2,r);
+function mk(geo,mat,x=0,y=0,z=0,parent=scene){ const m=new THREE.Mesh(geo,mat); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; parent.add(m); return m; }
+function bake(geo,setup){ const p=new THREE.Object3D(), c=new THREE.Object3D(); p.add(c); setup(p,c); p.updateMatrixWorld(true); return geo.clone().applyMatrix4(c.matrixWorld); }
+const sag = (a,b,n,s) => [...Array(n)].map((_,i) => { const t=i/(n-1); return new THREE.Vector3().lerpVectors(a,b,t).add(V(0,-s*Math.sin(Math.PI*t),0)); });
+
+const glowTex = tex(cv(128,128,(x,w) => { const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.25,'rgba(255,255,255,.5)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,w,w); }));
+const glowMat = (c,op=1) => new THREE.SpriteMaterial({map:glowTex,color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false});
+function glow(mat,s,x,y,z,parent=scene){ const sp=new THREE.Sprite(mat); sp.scale.setScalar(s); sp.position.set(x,y,z); parent.add(sp); return sp; }
+// a soft contact shadow, so things sit on the ground instead of hovering over it
+const contactMat = new THREE.MeshBasicMaterial({map:tex(cv(128,128,(x,w) => { const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'rgba(255,255,255,.6)'); g.addColorStop(.45,'rgba(255,255,255,.3)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,w,w); })),color:'#3a1a0c',transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});
+const contactGeo = new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);
+function contact(x,z,sx,sz=sx,parent=scene,y=.02){ const m=new THREE.Mesh(contactGeo,contactMat); m.position.set(x,y,z); m.scale.set(sx,1,sz); parent.add(m); return m; }
+// a ball with soft lumps all over: fur, a palm's crown
+function lumpy(amp=.05){
+  const g = new THREE.IcosahedronGeometry(1,3); g.deleteAttribute('uv'); g.deleteAttribute('normal');
+  const m = mergeVertices(g), p = m.attributes.position;
+  for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i), z=p.getZ(i), k=1+amp*Math.sin(x*7+1)*Math.sin(y*6+2)*Math.sin(z*7+3); p.setXYZ(i,x*k,y*k,z*k); }
+  m.computeVertexNormals(); return m;
+}
+const smooth = (a,b,v) => { const t = clamp((v-a)/(b-a),0,1); return t*t*(3-2*t); };
+// soft dunes behind the promenade, flat under the record player, the mosque and the towers
+const duneH = (X,Z) => smooth(9,17,X)*smooth(-54,-44,Z)*smooth(10,15,Math.hypot(X-MOSQUE.x,Z-MOSQUE.z)) * Math.max(0, 1.9*(.5+.5*Math.sin(X*.15+Z*.05))*(.55+.45*Math.sin(Z*.12-X*.04)) + .5*Math.sin(X*.33+1)*Math.sin(Z*.27));
+// every lit surface catches a little of the sky at its edges, so everything looks lit by the same evening
+const rimU = {uRimCol:{value:new THREE.Color('#ff9a70')}, uRimK:{value:.28}};
+function soften(root){
+  const seen = new Set();
+  root.traverse(o => { for(const m of o.material ? [].concat(o.material) : []){
+    if(seen.has(m) || m === seaMat || !(m.isMeshStandardMaterial || m.isMeshLambertMaterial)) continue; seen.add(m);
+    m.onBeforeCompile = sh => {
+      sh.uniforms.uRimCol = rimU.uRimCol; sh.uniforms.uRimK = rimU.uRimK;
+      sh.fragmentShader = 'uniform vec3 uRimCol;\nuniform float uRimK;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight += uRimCol * uRimK * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);\n#include <opaque_fragment>');
+    };
+    m.needsUpdate = true;
+  } });
+}
+const dallahGeo = new THREE.LatheGeometry([[0,0],[.1,0],[.11,.03],[.09,.1],[.055,.16],[.045,.22],[.075,.25],[.065,.28],[.02,.33],[0,.36]].map(([a,b]) => new THREE.Vector2(a,b)),20);
+const SOFT = {rani:'#c9607a', peacock:'#2f7a78', marigold:'#e3a44a', saffron:'#e58e62', clay:'#c4785a'};   // the bright colours, a step quieter
+
+/* lights */
+const hemi = new THREE.HemisphereLight('#ffd9b5','#8a5a44',1.2); scene.add(hemi);
+const key = new THREE.DirectionalLight('#ffb36e',2.6);
+key.position.set(S.x-9,11,S.z+10); key.target.position.copy(S); scene.add(key,key.target);
+key.castShadow = true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-.0004; key.shadow.normalBias=.02; key.shadow.radius=2.5;
+Object.assign(key.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40}); key.shadow.camera.updateProjectionMatrix();
+const rim = new THREE.DirectionalLight('#ff9a5c',1.1); rim.position.copy(SUN).normalize().multiplyScalar(50); scene.add(rim);
+const warm = [];  // shop lights, brighter at night
+
+/* things the loop animates */
+const A = {lotus:[], kites:[], birds:[], flames:[], tail:[], eyes:[], clouds:[], fire:[]};
+let flagGeo, flagBase, heatMat, fireLight, record, recLabel, arm, recSpin = 0, sky, skyU, seaGeo, seaBase, seaDamp, seaMat, foam, sunSpr, surya, moon, stars, spit, simba, simbaHead, fairy, fairyBase, lampMat, lanternMat, winMats = [], crownMat, mosqueMat, dhow, bottleGlint, cloudMat;
+
+/* ---------- builders ---------- */
+function buildSky(){
+  skyU = {top:{value:new THREE.Color()}, band:{value:new THREE.Color()}, mid:{value:new THREE.Color()}, glow:{value:new THREE.Color()}, sunDir:{value:SUN.clone().normalize()}};
+  sky = new THREE.Mesh(new THREE.SphereGeometry(500,32,16), new THREE.ShaderMaterial({
+    uniforms:skyU, side:THREE.BackSide, depthWrite:false,
+    vertexShader:'varying vec3 vP;\nvoid main(){ vP=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader:'uniform vec3 top,band,mid,glow,sunDir;\nvarying vec3 vP;\nvoid main(){\n float h=max(vP.y,0.);\n vec3 c=mix(mid,band,smoothstep(0.,.18,h));\n c=mix(c,top,smoothstep(.12,.6,h));\n float g=pow(max(dot(vP,sunDir),0.),5.);\n c=mix(c,glow,g*.9*(1.-smoothstep(0.,.45,h)));\n gl_FragColor=vec4(c,1.);\n #include <tonemapping_fragment>\n #include <colorspace_fragment>\n}'
+  }));
+  sky.renderOrder = -1; scene.add(sky);
+
+  const sunTex = tex(cv(256,256,(x,w) => { const g=x.createRadialGradient(128,128,0,128,128,128); g.addColorStop(0,'#fff1c4'); g.addColorStop(.15,'#ffc65a'); g.addColorStop(.18,'rgba(255,140,60,.85)'); g.addColorStop(.42,'rgba(255,90,50,.3)'); g.addColorStop(1,'rgba(255,70,60,0)'); x.fillStyle=g; x.fillRect(0,0,w,w); }));
+  sunSpr = new THREE.Sprite(new THREE.SpriteMaterial({map:sunTex,transparent:true,fog:false,depthWrite:false}));
+  sunSpr.scale.setScalar(100); sunSpr.position.copy(SUN); scene.add(sunSpr);
+  surya = new THREE.Sprite(new THREE.SpriteMaterial({map:tex(mandalaCv),color:'#ffcf7a',transparent:true,opacity:.1,blending:THREE.AdditiveBlending,fog:false,depthWrite:false}));
+  surya.scale.setScalar(64); surya.position.copy(SUN); scene.add(surya);
+
+  const moonTex = tex(cv(128,128,(x) => { const g=x.createRadialGradient(64,64,0,64,64,64); g.addColorStop(0,'#fffaf0'); g.addColorStop(.3,'#fff1d6'); g.addColorStop(.34,'rgba(255,236,200,.35)'); g.addColorStop(1,'rgba(255,236,200,0)'); x.fillStyle=g; x.fillRect(0,0,128,128); }));
+  moon = new THREE.Sprite(new THREE.SpriteMaterial({map:moonTex,transparent:true,opacity:0,fog:false,depthWrite:false}));
+  moon.scale.setScalar(40); moon.position.set(-60,95,-300); scene.add(moon);
+
+  // stars, each twinkling at its own pace; a few are brighter
+  const sp = [], ph = [], sz = [];
+  for(let i=0;i<1300;i++){ const a=rnd()*Math.PI*2, e=.05+rnd()*1.35; sp.push(Math.cos(a)*Math.cos(e)*450, Math.sin(e)*450, Math.sin(a)*Math.cos(e)*450); ph.push(rnd()*6.28); sz.push(rnd() < .08 ? 4.2+rnd()*2 : 2+rnd()*1.8); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));
+  sg.setAttribute('aPh',new THREE.Float32BufferAttribute(ph,1)); sg.setAttribute('aSz',new THREE.Float32BufferAttribute(sz,1));
+  stars = new THREE.Points(sg,new THREE.ShaderMaterial({uniforms:{uT:{value:0}, uOp:{value:0}, uPR:{value:renderer.getPixelRatio()}}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    vertexShader:'attribute float aPh, aSz;\nuniform float uT, uPR;\nvarying float vA;\nvoid main(){ float s = .5+.5*sin(uT*(.9+fract(aPh*3.7)*2.4)+aPh); vA = .3+.7*s*s; gl_PointSize = aSz*uPR*(.8+.35*s); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader:'uniform float uOp;\nvarying float vA;\nvoid main(){ float d = length(gl_PointCoord-.5); gl_FragColor = vec4(1.,.96,.86, smoothstep(.5,.08,d)*vA*uOp); }'}));
+  scene.add(stars);
+
+  const cloudTex = tex(cv(256,96,(x) => { x.save(); x.scale(1,.375); const g=x.createRadialGradient(128,128,0,128,128,128); g.addColorStop(0,'rgba(255,255,255,.9)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,256,256); x.restore(); }));
+  cloudMat = new THREE.SpriteMaterial({map:cloudTex,color:'#ffb9a4',transparent:true,opacity:.6,fog:false,depthWrite:false});
+  for(let i=0;i<8;i++){ const c=new THREE.Sprite(cloudMat); c.position.set(-260+i*60+rnd()*30, 45+rnd()*45, -330+rnd()*40); c.scale.set(110+rnd()*80,26+rnd()*14,1); scene.add(c); A.clouds.push(c); }
+}
+
+function buildSea(){
+  seaGeo = new THREE.PlaneGeometry(430,430,86,86); seaGeo.rotateX(-Math.PI/2); seaGeo.translate(-221.5,-.15,-115);
+  seaBase = seaGeo.attributes.position.array.slice();
+  seaDamp = Float32Array.from({length:seaBase.length/3}, (_,i) => clamp((-6.5-seaBase[i*3])/8,.1,1));
+  seaMat = new THREE.MeshStandardMaterial({color:'#2a8d95',roughness:.3,metalness:.05,flatShading:true});
+  const sea = new THREE.Mesh(seaGeo,seaMat); sea.receiveShadow = true; scene.add(sea);
+  tag(sea,'the gulf at al heera, warm as chai');
+  foam = new THREE.Mesh(new THREE.PlaneGeometry(1.4,430), new THREE.MeshBasicMaterial({color:'#fff6ea',transparent:true,opacity:.4,depthWrite:false}));
+  foam.rotation.x = -Math.PI/2; foam.position.set(-7.4,.02,-115); scene.add(foam);
+}
+
+function buildGround(){
+  const sandTex = tex(cv(128,128,(x,w) => { x.fillStyle='#e8c096'; x.fillRect(0,0,w,w); for(let i=0;i<900;i++){ x.fillStyle=`rgba(${rnd()<.5?'120,80,40':'255,240,210'},${.08+rnd()*.1})`; x.fillRect(rnd()*w,rnd()*w,1.5,1.5); } }),[120,140]);
+  // soft dunes rise behind the promenade, flattening out under the mosque and the towers
+  const gg = new THREE.PlaneGeometry(500,600,125,150); gg.rotateX(-Math.PI/2); gg.translate(242,0,-200);
+  const gp = gg.attributes.position;
+  for(let i=0;i<gp.count;i++) gp.setY(i, duneH(gp.getX(i),gp.getZ(i)));
+  gg.computeVertexNormals();
+  const ground = new THREE.Mesh(gg, new THREE.MeshLambertMaterial({map:sandTex})); ground.receiveShadow = true; scene.add(ground); pick.push(ground);
+  const wet = new THREE.Mesh(new THREE.PlaneGeometry(2.4,430), new THREE.MeshLambertMaterial({color:'#cf9f72'}));
+  wet.rotation.x = -Math.PI/2; wet.position.set(-6.8,.006,-115); wet.receiveShadow = true; scene.add(wet); pick.push(wet);
+
+  const tileTex = tex(cv(256,256,(x,w) => {
+    x.fillStyle='#dcc2a2'; x.fillRect(0,0,w,w);
+    for(let i=0;i<2;i++) for(let j=0;j<2;j++){
+      const X=i*128, Y=j*128, alt=(i+j)%2;
+      x.fillStyle=alt?'#f0e1cb':'#eadac2'; x.beginPath(); x.roundRect(X+3,Y+3,122,122,20); x.fill();
+      if(!alt) continue;   // a faint flower on every other tile, pressed into the stone rather than painted on
+      x.save(); x.translate(X+64,Y+64); x.fillStyle='rgba(190,120,92,.22)';
+      for(let k=0;k<8;k++){ x.rotate(Math.PI/4); x.beginPath(); x.ellipse(0,-13,4.5,10,0,0,7); x.fill(); }
+      x.fillStyle='rgba(210,150,70,.3)'; x.beginPath(); x.arc(0,0,4,0,7); x.fill(); x.restore();
+    }
+  }),[3,35]);
+  const prom = new THREE.Mesh(new THREE.PlaneGeometry(6,70), new THREE.MeshLambertMaterial({map:tileTex}));
+  prom.rotation.x = -Math.PI/2; prom.position.set(2,.03,-5); prom.receiveShadow = true; scene.add(prom); pick.push(prom);
+  mk(new THREE.CapsuleGeometry(.1,70,4,12), M('#d2a57c'), -1.15,.05,-5).rotation.x = Math.PI/2;
+
+  // rangoli in front of the stand
+  const rangoli = new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3), new THREE.MeshLambertMaterial({map:tex(softMandalaCv),transparent:true,opacity:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+  rangoli.rotation.x = -Math.PI/2; rangoli.position.set(S.x,.045,S.z+5.2); rangoli.receiveShadow = true; scene.add(rangoli);
+  tag(rangoli,'a rangoli mandala, fresh this evening');
+
+  // message in a bottle
+  const b = new THREE.Group(); b.position.set(-5.8,.15,-1.3); b.rotation.set(0,.7,Math.PI/2-.12); scene.add(b);
+  mk(new THREE.CylinderGeometry(.13,.13,.5,14), M('#6fbf9a',{transparent:true,opacity:.6,roughness:.08}), 0,0,0,b);
+  mk(new THREE.CylinderGeometry(.05,.11,.16,12), M('#6fbf9a',{transparent:true,opacity:.6,roughness:.08}), 0,.32,0,b);
+  mk(new THREE.CylinderGeometry(.05,.05,.08,10), M('#a9743f'), 0,.43,0,b);
+  mk(new THREE.CylinderGeometry(.065,.065,.34,10), M('#fbecd0'), 0,.02,0,b);
+  tag(b,'a message in a bottle, washed up by the tide','say-hi'); contact(-5.8,-1.3,1.0,.6);
+  bottleGlint = glow(glowMat('#fff2c8',.9),.9,-5.8,.45,-1.3);
+  for(const [x,z,c] of [[-5.1,-.6,'#f7b7a3'],[-6.1,-2.2,'#fff1e2']]){ const sh=mk(new THREE.SphereGeometry(.12,10,6), M(c), x,.03,z); sh.scale.set(1,.35,.8); }
+}
+
+function buildCity(){
+  const lit = [...Array(32)].map(() => rnd()<.3);
+  // arched windows and soft floor lines; the facade is light so each tower can take its own warm tint
+  const drawWin = em => (x,w,h) => {
+    x.fillStyle = em ? '#000' : '#f7efe4'; x.fillRect(0,0,w,h);
+    if(!em){ x.fillStyle='rgba(140,90,60,.08)'; for(let r=0;r<8;r++) x.fillRect(0,r*32+29,w,3); }
+    lit.forEach((l,i) => { const r=i>>2, c=i&3, X=c*32+16, Y=r*32+8;
+      x.fillStyle = l ? '#ffe2a8' : (em ? '#000' : '#cbbdb4');
+      x.beginPath(); x.moveTo(X-6,Y+18); x.lineTo(X-6,Y+6); x.arc(X,Y+6,6,Math.PI,0); x.lineTo(X+6,Y+18); x.closePath(); x.fill(); });
+  };
+  const wm = tex(cv(128,256,drawWin(false))), we = tex(cv(128,256,drawWin(true)));
+  [wm,we].forEach(t => t.wrapS = t.wrapT = THREE.RepeatWrapping);
+  for(const c of ['#ead2b4','#f0c3a4','#e7b6a6','#efe2cc']) winMats.push(new THREE.MeshLambertMaterial({color:c,map:wm,emissive:'#ffcf8a',emissiveMap:we,emissiveIntensity:.35}));
+  crownMat = new THREE.MeshLambertMaterial({color:'#f1e2cc',emissive:'#ffd9a0',emissiveIntensity:0});
+  const city = new THREE.Group(); scene.add(city);
+  const onion = new THREE.LatheGeometry([[0,0],[.5,0],[.62,.22],[.56,.5],[.34,.8],[.1,1.02],[.03,1.2],[0,1.32]].map(([a,b]) => new THREE.Vector2(a,b)),20);
+  const dome = new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2);
+  function tower(x,z,w,d,h,crown){
+    const g = new RoundedBoxGeometry(w,h,d,2,Math.min(w,d)*.14), uv = g.attributes.uv;
+    const su=Math.max(1,Math.round(w/5)), sv=Math.max(1,Math.round(h/10)), ou=Math.floor(rnd()*4)*.25, ov=Math.floor(rnd()*8)*.125;
+    for(let i=0;i<uv.count;i++) uv.setXY(i, uv.getX(i)*su+ou, uv.getY(i)*sv+ov);
+    const m = new THREE.Mesh(g,winMats[rnd()*4|0]); m.position.set(x,h/2,z); city.add(m);
+    if(rnd() < .35){ const tw=w*.7, td=d*.7, th=Math.max(3,h*.1), t=new THREE.Mesh(new RoundedBoxGeometry(tw,th,td,2,Math.min(tw,td)*.18),crownMat); t.position.set(x,h+th/2,z); city.add(t); h += th; w = tw; d = td; }   // a setback on top
+    if(crown){ const k = Math.min(w,d)*.42, on = rnd() < .5, c = new THREE.Mesh(on ? onion : dome, crownMat); c.scale.setScalar(k); c.position.set(x,h,z); city.add(c);
+      const sp=new THREE.Mesh(new THREE.CylinderGeometry(.08,.2,3,6),crownMat); sp.position.set(x,h+k*(on?1.32:1)+1.2,z); city.add(sp); }
+  }
+  // the corniche towers, receding along the coast
+  for(let i=0;i<34;i++) tower(14+rnd()*12+(i%3)*9, -56-i*6.5-rnd()*3, 6+rnd()*6, 6+rnd()*5, 18+rnd()*40+(i>10?10:0), rnd()<.32);
+  for(let i=0;i<22;i++) tower(45+rnd()*60, -55-i*10-rnd()*8, 7+rnd()*7, 7+rnd()*6, 20+rnd()*35, rnd()<.2);
+  tag(city,'sharjah, where i grew up');
+
+  // a mosque on the corniche
+  mosqueMat = new THREE.MeshLambertMaterial({color:'#f4ead9',emissive:'#ffdcae',emissiveIntensity:0});
+  const mq = new THREE.Group(); mq.position.copy(MOSQUE); mq.rotation.y = -.77; scene.add(mq);   // facing the record player
+  const add = (geo,x,y,z) => { const m=new THREE.Mesh(geo,mosqueMat); m.position.set(x,y,z); mq.add(m); return m; };
+  add(rb(14,6,11,.5),0,3,0);
+  add(new THREE.CylinderGeometry(3.6,3.6,1.6,24),0,6.8,0);
+  add(new THREE.SphereGeometry(3.6,24,12,0,Math.PI*2,0,Math.PI/2),0,7.6,0);
+  add(new THREE.CylinderGeometry(.08,.08,2.2,6),0,12.3,0);
+  for(const sx of [-1,1]){
+    for(const sz of [-1,1]) add(new THREE.SphereGeometry(1.3,14,8,0,Math.PI*2,0,Math.PI/2),sx*4.6,6,sz*3.4);
+    add(new THREE.CylinderGeometry(.55,.7,14,10),sx*8.2,7,4.4);
+    add(new THREE.CylinderGeometry(1.05,1.05,.5,12),sx*8.2,11,4.4);
+    add(new THREE.ConeGeometry(.65,2.6,10),sx*8.2,15.3,4.4);
+  }
+  // a row of pointed arches across the front, lit from inside after dark
+  const arch = new THREE.Shape(); arch.moveTo(-.8,0); arch.lineTo(-.8,1.9); arch.quadraticCurveTo(-.8,2.75,0,3.15); arch.quadraticCurveTo(.8,2.75,.8,1.9); arch.lineTo(.8,0); arch.closePath();
+  const archMat = new THREE.MeshLambertMaterial({color:'#6e4636',emissive:'#ffcf8a',emissiveIntensity:.35}); winMats.push(archMat);
+  for(const ax of [-5.2,-2.6,0,2.6,5.2]){ const a = new THREE.Mesh(new THREE.ShapeGeometry(arch),archMat); a.position.set(ax,.25,5.52); mq.add(a); }
+  tag(mq,'a mosque on the corniche');
+
+  // a dhow heading home
+  dhow = new THREE.Group(); dhow.position.set(-34,0,-50); dhow.rotation.y = .5; scene.add(dhow);
+  const hull = new THREE.Mesh(rb(4.6,.8,1.4,.3), M('#7a4a2a')); hull.position.y = .25; dhow.add(hull);
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(.06,.08,4.2,6), M('#5a3a22')); mast.position.set(.4,2.4,0); dhow.add(mast);
+  const sail = new THREE.Shape(); sail.moveTo(-1.6,.9); sail.lineTo(2.4,1.4); sail.lineTo(.4,4.3); sail.closePath();
+  const sl = new THREE.Mesh(new THREE.ShapeGeometry(sail), new THREE.MeshLambertMaterial({color:'#fbecd6',side:THREE.DoubleSide})); dhow.add(sl);
+  glow(glowMat('#ffc46b',.9),1.4,.4,4.4,0,dhow);
+  tag(dhow,'a dhow heading home');
+}
+
+function buildStand(){
+  const st = new THREE.Group(); st.position.copy(S); scene.add(st);
+  const wall = M('#f4e2c6'), top = M('#f3ece2',{roughness:.45});
+  mk(rb(7.6,.25,5,.08), M('#b9825a'), 0,.125,.4, st); contact(0,.4,9.4,6.8,st,.05);
+  mk(rb(6.8,3.3,.25), wall, 0,1.9,-1.95, st);
+  for(const s of [-1,1]) mk(rb(.25,3.3,3.9), wall, s*3.35,1.9,-.05, st);
+  mk(rb(7.4,.3,4.3,.1), M('#17707a'), 0,3.66,-.05, st);
+  mk(rb(6.4,1.0,.7,.05), M('#e9d3b2'), 0,.75,-1.5, st);
+  mk(rb(6.5,.08,.8,.03), top, 0,1.29,-1.5, st);
+  mk(rb(6.2,1.0,.9,.08), wall, 0,.75,.9, st);
+  mk(rb(6.6,.1,1.15,.04), top, 0,1.3,.95, st);
+
+  // counter front: a block-print panel with a tiger between lotuses
+  const counterTex = tex(cv(1200,176,(x,w,h) => {
+    x.fillStyle='#f6e7cc'; x.fillRect(0,0,w,h);
+    for(const y of [0,h-20]){ x.fillStyle=SOFT.clay; x.fillRect(0,y,w,20); x.fillStyle=CREAM; for(let i=0;i<w;i+=24){ x.beginPath(); x.arc(i+12,y+10,4,0,7); x.fill(); } }
+    x.fillStyle=MARIGOLD; for(let i=0;i<w;i+=24){ x.beginPath(); x.arc(i,24,3,0,7); x.arc(i,h-24,3,0,7); x.fill(); }
+    drawTiger(x,600,98,44);
+    for(const cx of [330,870]) drawLotus(x,cx,124,58);
+    for(const cx of [110,1090]){ x.save(); x.translate(cx,88); drawMandala(x,56,['#7fa69c','#e6b46a','#d78a86','#e49a78',CREAM],'rgba(95,55,35,.4)'); x.restore(); }
+  }));
+  const front = mk(new THREE.PlaneGeometry(5.9,.86), new THREE.MeshLambertMaterial({map:counterTex}), 0,.76,1.356, st);
+  tag(front,"a block-print tiger, simba's role model");
+
+  // the shawarma: a cone of marinated chicken in the front window, turning slowly before a glowing grill
+  spit = new THREE.Group(); spit.position.set(-2.62,1.35,.92); st.add(spit);
+  const shawTex = tex(cv(256,256,(x,w,h) => {
+    x.fillStyle='#a8602c'; x.fillRect(0,0,w,h);
+    for(let j=0;j<h;j+=9){ x.fillStyle = (j/9)%2 ? 'rgba(115,55,22,.4)' : 'rgba(214,142,78,.32)'; x.beginPath(); x.moveTo(0,j); for(let i=0;i<=w;i+=16) x.lineTo(i,j+Math.sin(i*.09+j)*3); x.lineTo(w,j+9); x.lineTo(0,j+9); x.fill(); }   // thin stacked layers, a little wavy
+    for(let i=0;i<160;i++){ x.fillStyle = rnd() < .6 ? 'rgba(70,30,10,.55)' : 'rgba(240,180,110,.5)'; x.beginPath(); x.ellipse(rnd()*w,rnd()*h,2+rnd()*7,1+rnd()*2.5,0,0,7); x.fill(); }   // char and juice
+  }));
+  const shawGeo = new THREE.LatheGeometry([[0,0],[.2,0],[.22,.05],[.26,.3],[.3,.6],[.33,.9],[.345,1.12],[.32,1.2],[.2,1.24],[0,1.25]].map(([a,b]) => new THREE.Vector2(a,b)),32);
+  const sv = shawGeo.attributes.position;
+  for(let i=0;i<sv.count;i++){ const X=sv.getX(i), Y=sv.getY(i), Z=sv.getZ(i), k = 1+.04*Math.sin(Y*40)+.025*Math.sin(Math.atan2(Z,X)*6+Y*7); sv.setX(i,X*k); sv.setZ(i,Z*k); }   // stacked, uneven layers
+  shawGeo.computeVertexNormals();
+  const steel = M('#cfc8c0',{metalness:.8,roughness:.3});
+  mk(rb(.32,.07,.32,.02), M('#3e3a38',{roughness:.5}), 0,.035,0, spit);
+  mk(new THREE.CylinderGeometry(.36,.3,.04,20), steel, 0,.09,0, spit);   // the drip tray
+  mk(shawGeo, M('#ffffff',{map:shawTex,roughness:.65}), 0,.11,0, spit);
+  mk(new THREE.CylinderGeometry(.02,.02,1.75,6), steel, 0,.9,0, spit);   // the skewer
+  mk(new THREE.CylinderGeometry(.14,.14,.02,14), steel, 0,1.4,0, spit);
+  mk(new THREE.SphereGeometry(.1,14,10), M('#d8402c',{roughness:.4}), 0,1.49,0, spit);   // a tomato on top, as tradition demands
+  mk(new THREE.SphereGeometry(.075,12,8), M('#efe2cf',{roughness:.6}), .02,1.6,0, spit).scale.y = .8;
+  tag(spit,'chicken shawarma, turning since forever');
+  const heatTex = tex(cv(128,192,(x,w,h) => {
+    x.fillStyle='#3a1208'; x.fillRect(0,0,w,h);
+    for(let i=0;i<5;i++){ const X=8+i*24; x.fillStyle='#ff6a1f'; x.fillRect(X,6,16,h-12); x.fillStyle='#ffc477'; x.fillRect(X+6,6,4,h-12); }
+    x.fillStyle='rgba(40,12,6,.6)'; for(let y=0;y<h;y+=14) x.fillRect(0,y,w,3);
+  }));
+  heatMat = new THREE.MeshBasicMaterial({map:heatTex});
+  mk(rb(.82,1.32,.08,.03), M('#4a4542',{metalness:.5,roughness:.4}), -2.62,2.02,.44, st);
+  mk(new THREE.PlaneGeometry(.68,1.14), heatMat, -2.62,2.02,.485, st).castShadow = false;
+  const plate = new THREE.Group(); plate.position.set(-2.05,1.355,1.24); st.add(plate);   // two wraps, ready to go
+  mk(new THREE.CylinderGeometry(.19,.17,.015,20), M(CREAM), 0,.008,0, plate);
+  wrap(plate,0,.015,-.055,.15); wrap(plate,.01,.015,.055,-.1);
+  tag(plate,'shawarma, wrapped and ready');
+  const spitLight = new THREE.PointLight('#ff7a30',1.2,2.5,2); spitLight.position.set(-2.62,2.0,1.6); st.add(spitLight); warm.push([spitLight,1.2,2.2]);
+
+  // khubz, a chai urn and sauces
+  mk(mergeGeometries([...Array(6)].map((_,i) => bake(new THREE.CylinderGeometry(.22,.22,.03,16),(p,c) => { c.position.set((rnd()-.5)*.04,.02+i*.032,(rnd()-.5)*.04); }))), M('#e8c28a'), -.9,1.33,-1.45, st);
+  mk(new THREE.CylinderGeometry(.2,.22,.55,18), M('#c9c3bb',{metalness:.75,roughness:.3}), 1.0,1.6,-1.5, st);
+  mk(new THREE.ConeGeometry(.2,.16,18), M('#c9c3bb',{metalness:.75,roughness:.3}), 1.0,1.95,-1.5, st);
+  mk(new THREE.BoxGeometry(.05,.05,.12), M('#3b2a26'), 1.0,1.45,-1.3, st);
+  for(const [x,c] of [[2.05,'#fff7e8'],[2.25,'#e2507f'],[2.45,'#f7a928']]) mk(new THREE.CylinderGeometry(.06,.07,.3,10), M(c), x,1.48,-1.4, st);
+
+  // menu board (projects)
+  mk(rb(4.7,1.45,.08,.04), M(GOLD,{metalness:.4,roughness:.4}), .2,2.5,-1.8, st);
+  const menuTex = tex(cv(1024,296,(x,w,h) => {
+    x.fillStyle='#0f3a3e'; x.fillRect(0,0,w,h);
+    x.strokeStyle=GOLD; x.lineWidth=4; x.setLineDash([2,10]); x.lineCap='round'; x.strokeRect(14,14,w-28,h-28); x.setLineDash([]);
+    x.fillStyle=MARIGOLD; x.font='46px "Yatra One", Georgia, serif'; x.textAlign='center'; x.fillText("today's menu",w/2,66);
+    const rows = dishes.map(d => [d.name,d.year.slice(0,4)]).concat([['karak chai','always']]);
+    rows.forEach(([n,y],i) => {
+      const col=i<4?0:1, row=i%4, X=60+col*480, Y=122+row*44;
+      x.textAlign='left'; x.fillStyle=CREAM; x.font='700 26px Nunito, sans-serif'; x.fillText(n,X,Y);
+      const nw=x.measureText(n).width; x.fillStyle='rgba(252,241,221,.35)'; for(let d=X+nw+10; d<X+330; d+=10){ x.beginPath(); x.arc(d,Y-7,1.6,0,7); x.fill(); }
+      x.textAlign='right'; x.fillStyle=MARIGOLD; x.font='500 22px "DM Mono", monospace'; x.fillText(y,X+420,Y);
+    });
+  }));
+  const board = mk(new THREE.PlaneGeometry(4.5,1.3), new THREE.MeshBasicMaterial({map:menuTex}), .2,2.5,-1.755, st);
+  board.castShadow = false; tag(board,'the menu','projects');
+
+  // awning with scalloped edge
+  const awnTex = tex(cv(512,160,(x) => {
+    x.beginPath(); x.moveTo(0,0); x.lineTo(512,0); x.lineTo(512,122);
+    for(let i=15;i>=0;i--) x.arc(i*32+16,122,16,0,Math.PI,false);
+    x.closePath(); x.clip();
+    for(let i=0;i<16;i++){ x.fillStyle=i%2?CREAM:SOFT.saffron; x.fillRect(i*32,0,32,160); }
+    x.fillStyle=SOFT.clay; x.fillRect(0,112,512,8);
+  }));
+  const awn = mk(new THREE.PlaneGeometry(7.3,1.45), new THREE.MeshLambertMaterial({map:awnTex,alphaTest:.5,side:THREE.DoubleSide}), 0,3.15,2.45, st);
+  awn.rotation.x = -1.22;
+
+  // sign
+  mk(rb(5.6,1.15,.18,.08), M(CREAM), 0,4.42,1.55, st);
+  for(const s of [-1,1]) mk(new THREE.CylinderGeometry(.05,.05,.5,8), M('#3b2a26'), s*2.2,3.95,1.55, st);
+  const signTex = tex(cv(1024,210,(x,w,h) => {
+    x.fillStyle=CREAM; x.fillRect(0,0,w,h);
+    x.strokeStyle='#d49a6a'; x.lineWidth=7; x.beginPath(); x.roundRect(10,10,w-20,h-20,34); x.stroke();
+    x.fillStyle='rgba(217,164,65,.55)'; for(let i=40;i<w-30;i+=34){ x.beginPath(); x.arc(i,26,4,0,7); x.arc(i,h-26,4,0,7); x.fill(); }
+    x.textAlign='center'; x.fillStyle='#5a2414'; x.font='92px "Yatra One", Georgia, serif'; x.fillText('Burj Cafeteria',w/2,118);
+    x.fillStyle=PEACOCK; x.font='bold 46px "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", sans-serif'; x.fillText('كافتيريا البرج',w/2,176);
+    for(const cx of [92,932]) tigerFace(x,cx,108,46);
+  }));
+  const sign = mk(new THREE.PlaneGeometry(5.3,1.09), new THREE.MeshBasicMaterial({map:signTex}), 0,4.42,1.645, st);
+  sign.castShadow = false; tag(sign,'burj cafeteria, open till late');
+
+  // painted mandalas on the outer walls
+  for(const s of [-1,1]){ const m=mk(new THREE.PlaneGeometry(2.6,2.6), new THREE.MeshLambertMaterial({map:tex(softMandalaCv),transparent:true,opacity:.75}), s*3.485,1.95,-.05, st); m.rotation.y = s*Math.PI/2; m.castShadow=false; tag(m,'a hand-painted mandala'); }
+
+  // hanging lanterns and the warm light under the awning
+  // fanoos: brass lanterns whose star-shaped openings glow
+  const fanoosTex = tex(latticeCv('#4a2e14','#ffd27a',true)); fanoosTex.wrapS = fanoosTex.wrapT = THREE.RepeatWrapping; fanoosTex.repeat.set(2,1);
+  lanternMat = new THREE.MeshStandardMaterial({map:fanoosTex,emissive:'#ffc06a',emissiveMap:fanoosTex,emissiveIntensity:1.2,roughness:.5});
+  lampMat = glowMat('#ffb347',.55);
+  for(const s of [-1,1]){
+    mk(new THREE.CylinderGeometry(.13,.11,.32,6), lanternMat, s*2.7,2.95,1.45, st);
+    mk(new THREE.SphereGeometry(.13,12,6,0,Math.PI*2,0,Math.PI/2), M(GOLD,{metalness:.5,roughness:.4}), s*2.7,3.11,1.45, st);
+    mk(new THREE.ConeGeometry(.025,.14,6), M(GOLD,{metalness:.5,roughness:.4}), s*2.7,3.3,1.45, st);
+    mk(new THREE.ConeGeometry(.11,.1,6), M(GOLD,{metalness:.5,roughness:.4}), s*2.7,2.74,1.45, st).rotation.x = Math.PI;
+    glow(lampMat,1.3,s*2.7,2.95,1.45,st);
+  }
+  const under = new THREE.PointLight('#ffb35c',5,9,2); under.position.set(0,2.7,2.0); st.add(under); warm.push([under,5,11]);
+
+  // moorhas: woven cane stools with soft cushions
+  const caneTex = tex(cv(128,128,(x,w) => { x.fillStyle='#c79a62'; x.fillRect(0,0,w,w); x.strokeStyle='rgba(110,70,35,.5)'; x.lineWidth=3; for(let i=-w;i<2*w;i+=14){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+w,w); x.moveTo(i+w,0); x.lineTo(i,w); x.stroke(); } }),[5,2]);
+  const moorha = new THREE.LatheGeometry([[0,0],[.29,0],[.3,.04],[.19,.3],[.27,.56],[.28,.6],[0,.6]].map(([a,b]) => new THREE.Vector2(a,b)),24), caneM = new THREE.MeshLambertMaterial({map:caneTex});
+  for(const [x,z,c] of [[-1.8,2.25,SOFT.rani],[.25,2.4,SOFT.peacock],[2.3,2.2,SOFT.marigold]]){
+    const g = new THREE.Group(); g.position.set(x,.25,z); g.rotation.y = rnd()*6; st.add(g);
+    mk(moorha,caneM,0,0,0,g);
+    mk(new THREE.TorusGeometry(.19,.025,8,24),M(c),0,.3,0,g).rotation.x = Math.PI/2;
+    mk(new THREE.SphereGeometry(.3,24,12),M(c,{roughness:.95}),0,.64,0,g).scale.y = .28;
+    contact(0,0,.85,.85,g,.005);
+  }
+
+  // mashrabiya: carved lattice on the inner walls
+  const mashTex = tex(latticeCv('#8a5a36','#000',false)); mashTex.wrapS = mashTex.wrapT = THREE.RepeatWrapping; mashTex.repeat.set(2,1);
+  for(const s of [-1,1]){ const m = mk(new THREE.PlaneGeometry(3.0,1.5), new THREE.MeshLambertMaterial({map:mashTex,alphaTest:.5,side:THREE.DoubleSide}), s*3.205,2.35,-.15, st); m.rotation.y = -s*Math.PI/2; m.castShadow = false; tag(m,'mashrabiya, carved in wood'); }
+  // a crescent and star on top of the sign
+  const crescentTex = tex(cv(256,256,(x) => { x.fillStyle=GOLD; x.beginPath(); x.arc(118,128,92,0,7); x.fill(); x.globalCompositeOperation='destination-out'; x.beginPath(); x.arc(154,110,80,0,7); x.fill(); x.globalCompositeOperation='source-over'; x.beginPath(); for(let k=0;k<10;k++){ const a=-Math.PI/2+k*Math.PI/5, rr=k%2?11:26; x.lineTo(178+Math.cos(a)*rr,116+Math.sin(a)*rr); } x.closePath(); x.fill(); }));
+  mk(new THREE.CylinderGeometry(.02,.02,.3,6), M(GOLD,{metalness:.6,roughness:.3}), 0,5.12,1.55, st);
+  const cres = mk(new THREE.PlaneGeometry(.85,.85), new THREE.MeshBasicMaterial({map:crescentTex,alphaTest:.5,side:THREE.DoubleSide,color:'#ffe09a'}), 0,5.62,1.56, st); cres.castShadow = false;
+  // a dallah of arabic coffee and two finjan cups
+  const dallah = new THREE.Group(); dallah.position.set(1.6,1.33,-1.35); dallah.scale.setScalar(1.4); st.add(dallah);
+  const brass = M('#d9a441',{metalness:.75,roughness:.28});
+  mk(dallahGeo, brass, 0,0,0, dallah);
+  mk(new THREE.CylinderGeometry(.012,.022,.2,8), brass, .1,.2,0, dallah).rotation.z = -1.0;
+  for(const [x,z] of [[-.22,.08],[-.15,.18]]) mk(new THREE.CylinderGeometry(.032,.024,.045,12), M(CREAM), x,.022,z, dallah);
+  tag(dallah,'a dallah of arabic coffee');
+
+  // the note (about), the receipt printer (resume)
+  const noteTex = tex(cv(256,180,(x,w,h) => { x.fillStyle=CREAM; x.fillRect(0,0,w,h); x.strokeStyle='rgba(23,112,122,.35)'; x.lineWidth=2; for(let y=30;y<h;y+=26){ x.beginPath(); x.moveTo(0,y); x.lineTo(w,y); x.stroke(); } x.strokeStyle=INK; x.lineWidth=3; for(let y=26;y<h-20;y+=26){ x.beginPath(); x.moveTo(24,y); for(let i=24;i<w-30-rnd()*60;i+=8) x.lineTo(i,y-3+Math.sin(i*.4)*4); x.stroke(); } }));
+  const note = mk(new THREE.PlaneGeometry(.52,.37), new THREE.MeshLambertMaterial({map:noteTex}), -1.6,1.357,1.0, st);
+  note.rotation.set(-Math.PI/2,0,.25); tag(note,'a note for you','about');
+  const chai = new THREE.Group(); chai.position.set(-1.2,1.35,.8); st.add(chai);
+  mk(new THREE.CylinderGeometry(.065,.05,.15,14), M('#c8813f',{roughness:.2,transparent:true,opacity:.9}), 0,.075,0, chai);
+  mk(new THREE.CylinderGeometry(.06,.06,.01,14), M('#f0d9b8'), 0,.145,0, chai);
+  tag(chai,'karak chai, too hot to drink yet','about');
+
+  const printer = new THREE.Group(); printer.position.set(-.2,1.35,.95); st.add(printer);
+  mk(rb(.52,.26,.42,.06), M('#3e302c',{roughness:.5}), 0,.13,0, printer);
+  const slip = mk(new THREE.PlaneGeometry(.3,.42), M('#fffaf0',{side:THREE.DoubleSide}), 0,.4,.09, printer); slip.rotation.x = -.3;
+  mk(new THREE.SphereGeometry(.018,8,6), new THREE.MeshBasicMaterial({color:'#7de38f'}), .19,.2,.212, printer);
+  tag(printer,'the receipt printer','resume');
+
+  // diyas: two on the counter, six along the deck
+  const diya = (x,y,z) => {
+    const d = new THREE.Group(); d.position.set(x,y,z); st.add(d);
+    const bowl = mk(new THREE.SphereGeometry(.1,12,6,0,Math.PI*2,Math.PI/2,Math.PI/2), M('#b5532d'), 0,.06,0, d); bowl.scale.y = .6;
+    const f = new THREE.Mesh(new THREE.ConeGeometry(.025,.09,6), new THREE.MeshBasicMaterial({color:'#ffd36b'})); f.position.y = .11; d.add(f);
+    glow(glowMat('#ffab45',.8),.5,0,.12,0,d);
+    A.flames.push(f); tag(d,'a diya for good luck');
+  };
+  diya(3.0,1.35,1.0);
+  for(const x of [-3.2,-1.1,1.1,3.2]) diya(x,.25,2.75);
+}
+
+function buildSimba(){
+  const O=M('#f08a3c',{roughness:.9}), D=M('#c4602a',{roughness:.9}), W=M('#fff3e6',{roughness:.9}), P=M('#f2879f');
+  const E = new THREE.MeshStandardMaterial({color:'#8fd16a',emissive:'#2c5a10',roughness:.3}), K = M('#20140e');
+  simba = new THREE.Group();
+  const add = (geo,m,x,y,z,parent=simba) => mk(geo,m,x,y,z,parent);
+  add(rb(.34,.36,.4,.1),O,0,.18,0);
+  add(rb(.2,.2,.06,.05),W,0,.2,.19);
+  for(const s of [-1,1]){ add(rb(.14,.16,.26,.06),O,s*.15,.08,-.02); add(rb(.08,.06,.1,.03),W,s*.08,.03,.2); }
+  for(const y of [.24,.32]) add(rb(.36,.03,.3,.012),D,0,y,-.06);
+  simbaHead = new THREE.Group(); simbaHead.position.set(0,.46,.04); simba.add(simbaHead);
+  add(rb(.32,.26,.26,.08),O,0,0,0,simbaHead);
+  add(rb(.16,.08,.06,.03),W,0,-.06,.13,simbaHead);
+  add(rb(.04,.03,.02,.008),P,0,-.025,.165,simbaHead);
+  const ear = new THREE.ConeGeometry(.06,.11,4);
+  for(const s of [-1,1]){ const e=add(ear,O,s*.1,.16,-.01,simbaHead); e.rotation.set(0,Math.PI/4,-s*.25); }
+  for(const s of [-1,1]){ const e=add(rb(.05,.055,.02,.01),E,s*.075,.03,.13,simbaHead); add(new THREE.BoxGeometry(.012,.04,.01),K,0,0,.011,e); A.eyes.push(e); }
+  for(const x of [-.06,0,.06]) add(rb(.025,.02,.1,.008),D,x,.13,.02,simbaHead);
+  let parent = simba;
+  for(let i=0;i<6;i++){ const p=new THREE.Group(); if(i===0) p.position.set(.12,.06,-.2); else p.position.set(0,0,-.085); parent.add(p); add(rb(.07,.07,.1,.03),i%2?D:O,0,0,-.045,p); A.tail.push(p); parent=p; }
+  simba.position.set(S.x+1.75,1.35,S.z+1.0); simba.rotation.y = -.3; simba.scale.setScalar(1.25);
+  scene.add(simba); tag(simba,'simba, on duty','simba');
+  // where he likes to be touched
+  simba.traverse(o => { if(o.isMesh) o.userData.spot = 'body'; });
+  simbaHead.traverse(o => { if(o.isMesh) o.userData.spot = 'head'; });
+  A.tail[0].traverse(o => { if(o.isMesh) o.userData.spot = 'tail'; });
+}
+
+function buildDecor(){
+  const m4 = new THREE.Matrix4();
+  // marigold toran along the awning edge
+  const beads = [], gy=2.9, gz=S.z+3.12, x0=S.x-3.55, x1=S.x+3.55, sw=4;
+  for(let i=0;i<sw;i++) sag(V(lerp(x0,x1,i/sw),gy,gz),V(lerp(x0,x1,(i+1)/sw),gy,gz),17,.36).forEach((p,j) => beads.push([p,j%2?SOFT.marigold:SOFT.saffron]));
+  for(const i of [0,sw]) for(let j=1;j<5;j++) beads.push([V(lerp(x0,x1,i/sw),gy-j*.105,gz),j===4?LEAF:(j%2?SOFT.saffron:SOFT.marigold)]);
+  const gm = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.075,1), new THREE.MeshStandardMaterial({roughness:.9}), beads.length);
+  beads.forEach(([p,c],i) => { gm.setMatrixAt(i,m4.makeTranslation(p.x,p.y,p.z)); gm.setColorAt(i,new THREE.Color(c)); });
+  gm.castShadow = true; scene.add(gm); tag(gm,'marigold torans');
+
+  // lamp posts along the promenade
+  for(const z of [22,10,-2]){
+    mk(new THREE.CylinderGeometry(.06,.09,3.2,8), M('#3d2b26'), 5.6,1.6,z);
+    mk(new THREE.CylinderGeometry(.2,.15,.42,6), lanternMat, 5.6,3.4,z);
+    mk(new THREE.ConeGeometry(.27,.24,6), M('#3d2b26'), 5.6,3.73,z);
+    glow(lampMat,2.2,5.6,3.4,z); contact(5.6,z,.9);
+  }
+  const lampLight = new THREE.PointLight('#ffb35c',2,10,2); lampLight.position.set(5.4,3.2,10); scene.add(lampLight); warm.push([lampLight,2,6]);
+  // a bamboo pole on the sand for the fairy lights
+  mk(new THREE.CylinderGeometry(.06,.07,3.9,8), M('#b8935a'), -2.6,1.95,1); contact(-2.6,1,.6);
+
+  // fairy lights
+  const lineMat = new THREE.LineBasicMaterial({color:'#3b2a26'});
+  const runs = [[V(S.x+3.4,3.55,S.z+1.8),V(5.6,3.5,-2),14,.5],[V(5.6,3.5,-2),V(5.6,3.5,10),20,.8],[V(S.x-3.4,3.55,S.z+1.8),V(-2.6,3.9,1),16,.6]];
+  const bulbs = [];
+  for(const [a,b,n,s] of runs){ const pts=sag(a,b,n,s); scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat)); pts.slice(1,-1).forEach(p => bulbs.push(p)); }
+  fairy = new THREE.InstancedMesh(new THREE.SphereGeometry(.05,8,6), new THREE.MeshBasicMaterial({color:'#ffffff'}), bulbs.length);
+  const pal = ['#ffd27a','#ffb36b','#fff0c8','#ffc890'];
+  fairyBase = bulbs.map((p,i) => { fairy.setMatrixAt(i,m4.makeTranslation(p.x,p.y-.06,p.z)); const c=new THREE.Color(pal[i%4]); fairy.setColorAt(i,c); return c; });
+  scene.add(fairy);
+
+  // palms: a ringed trunk that curves up, fronds that rise, arch over and fold along the rib, and bunches of dates
+  const frondTex = tex(cv(512,128,(x) => {
+    x.lineCap='round';
+    for(let i=10;i<500;i+=8){ const L=50*Math.sqrt(1-i/520)+4; for(const s of [-1,1]){
+      const g=x.createLinearGradient(i,64,i+22,64+s*L); g.addColorStop(0,'#5d8a44'); g.addColorStop(1,['#8fb45c','#7ca853','#9dbd68'][(i/8|0)%3]);
+      x.strokeStyle=g; x.lineWidth=5.5; x.beginPath(); x.moveTo(i,64); x.quadraticCurveTo(i+5,64+s*L*.55,i+22,64+s*L); x.stroke(); } }
+    x.strokeStyle='#73883f'; x.lineWidth=7; x.beginPath(); x.moveTo(4,64); x.lineTo(508,64); x.stroke();
+  }));
+  const fGeo = new THREE.PlaneGeometry(3,1,12,2); fGeo.translate(1.5,0,0); fGeo.rotateX(-Math.PI/2);
+  const fp = fGeo.attributes.position; for(let i=0;i<fp.count;i++){ const X=fp.getX(i), Z=fp.getZ(i); fp.setY(i, .3*X - .17*X*X + .1*(1-Math.abs(Z)*2)); }
+  fGeo.computeVertexNormals();
+  const fronds = mergeGeometries([
+    ...[...Array(9)].map((_,k) => bake(fGeo,(p,c) => { c.rotation.y = k*Math.PI*2/9 + (k%2)*.2; c.rotation.z = .1; c.scale.setScalar(k%2 ? .9 : 1); })),
+    ...[...Array(5)].map((_,k) => bake(fGeo,(p,c) => { c.rotation.y = k*Math.PI*2/5 + .4; c.rotation.z = .7; c.scale.setScalar(.62); })),
+  ]);
+  const spine = [...Array(11)].map((_,i) => V(.012*i*i, i*.45, 0));
+  const trunk = mergeGeometries(spine.slice(1).map((q,i) => { const p = spine[i], r = .2-i*.007; return bake(new THREE.CylinderGeometry(r*.8,r,.52,12),(pp,c) => { c.position.lerpVectors(p,q,.5); c.rotation.z = -Math.atan2(q.x-p.x,q.y-p.y); }); }));
+  const dates = mergeGeometries([...Array(3)].flatMap((_,k) => [...Array(10)].map((_,j) => bake(new THREE.SphereGeometry(.05,8,6),(p,c) => { p.rotation.y = k*2.1+.5; c.position.set(.24+(j%3)*.05, -.16-(j/3|0)*.07-(j%2)*.03, ((j%3)-1)*.05); }))));
+  const crownGeo = lumpy(.08);
+  const frondMat = new THREE.MeshLambertMaterial({map:frondTex,alphaTest:.45,side:THREE.DoubleSide}), trunkMat = M('#a47c58'), dateMat = M('#d9862f',{roughness:.5}), bossMat = M('#7d6a3c');
+  for(const [x,z,s,rot] of [[7.6,-16,1.1],[7.8,-3,1],[7.4,8,1.15],[7.9,20,.95],[7.5,32,1.05],[-2.8,-17,1],[-3.4,5.5,.9],[-2.6,27,1.1],[12,-28,1.2],[10,40,1],[-3.3,-7.4,1.05,Math.PI],[15,-12,1.15],[19.5,-20,1]]){
+    const g = new THREE.Group(); g.position.set(x,duneH(x,z)-.15,z); g.rotation.y = rot ?? rnd()*6.28; g.scale.setScalar(s); scene.add(g);
+    mk(trunk,trunkMat,0,0,0,g); mk(fronds,frondMat,1.2,4.5,0,g); mk(dates,dateMat,1.2,4.5,0,g); mk(crownGeo,bossMat,1.2,4.45,0,g).scale.set(.26,.2,.26); contact(0,0,1.6,1.6,g);
+    tag(g,'a date palm, swaying');
+  }
+
+  // floating lotus diyas on the water
+  const sph = new THREE.SphereGeometry(1,10,8);
+  const outer = mergeGeometries([...Array(8)].map((_,k) => bake(sph,(p,c) => { p.rotation.y = k*Math.PI/4; c.position.set(0,.05,.17); c.rotation.x = -.55; c.scale.set(.1,.035,.2); })));
+  const inner = mergeGeometries([...Array(6)].map((_,k) => bake(sph,(p,c) => { p.rotation.y = k*Math.PI/3+.3; c.position.set(0,.1,.08); c.rotation.x = -1.05; c.scale.set(.07,.03,.15); })));
+  const oM = M('#f48fb1',{emissive:'#7a1f3d',emissiveIntensity:.3}), iM = M('#ffd1dc',{emissive:'#ffb3c6',emissiveIntensity:.25}), pad = M('#4f8a5b');
+  const flameM = new THREE.MeshBasicMaterial({color:'#ffd36b'}), lg = glowMat('#ffb347',.8);
+  for(let i=0;i<7;i++){
+    const g = new THREE.Group(); g.scale.setScalar(1.5); scene.add(g);
+    mk(outer,oM,0,0,0,g); mk(inner,iM,0,0,0,g);
+    const pd = mk(new THREE.CircleGeometry(.42,14),pad,0,-.01,0,g); pd.rotation.x = -Math.PI/2;
+    const f = new THREE.Mesh(new THREE.ConeGeometry(.025,.09,6),flameM); f.position.y = .2; g.add(f); A.flames.push(f);
+    glow(lg,.9,0,.22,0,g);
+    A.lotus.push({g, x:-9.5-rnd()*16, z:-30+rnd()*60, ph:rnd()*6});
+    tag(g,'floating lotus diyas, carried by the tide');
+  }
+}
+
+function buildExtras(){
+  // a chalkboard A-frame: ahlan wa sahlan
+  const boardTex = tex(cv(512,640,(x,w,h) => {
+    x.fillStyle='#8a5a36'; x.beginPath(); x.roundRect(0,0,w,h,40); x.fill();
+    x.fillStyle='#24312e'; x.beginPath(); x.roundRect(26,26,w-52,h-52,26); x.fill();
+    x.textAlign='center'; x.fillStyle='#fdf6e8';
+    x.font='bold 92px "Geeza Pro","Noto Naskh Arabic","Damascus","Segoe UI",sans-serif'; x.fillText('أهلاً وسهلاً',w/2,170);
+    x.font='44px Kalam, cursive'; x.fillText('ahlan wa sahlan',w/2,240);
+    x.strokeStyle='rgba(253,246,232,.5)'; x.setLineDash([6,10]); x.lineWidth=3; x.beginPath(); x.moveTo(70,285); x.lineTo(w-70,285); x.stroke(); x.setLineDash([]);
+    x.fillStyle=MARIGOLD; x.font='40px Kalam, cursive'; ['shawarma','karak chai','sunsets, free'].forEach((l,i) => x.fillText(l,w/2,350+i*58));
+    drawLotus(x,w/2,h-62,40,'#f48fb1','#ffd1dc');
+  }));
+  const af = new THREE.Group(); af.position.set(4.7,0,-6.1); af.rotation.y = -.35; scene.add(af);
+  const front = mk(new THREE.PlaneGeometry(.8,1.0), new THREE.MeshLambertMaterial({map:boardTex,side:THREE.DoubleSide}), 0,.49,.11, af); front.rotation.x = -.22;
+  const backB = mk(rb(.8,1.0,.03,.02), M('#8a5a36'), 0,.49,-.12, af); backB.rotation.x = .22;
+  tag(af,'ahlan wa sahlan: welcome!'); contact(0,0,1.1,.6,af,.05);
+
+  // the record player, to the right of the stand
+  const g = new THREE.Group(); g.position.set(7,0,-7.2); g.rotation.y = -.59; scene.add(g);
+  const wood = M('#8a5a3a',{roughness:.6}), steel = M('#c9c3bb',{metalness:.7,roughness:.3});
+  mk(rb(1.4,.72,.7,.06), wood, 0,.62,0, g);
+  for(const [x,z] of [[-.6,-.27],[.6,-.27],[-.6,.27],[.6,.27]]) mk(new THREE.CylinderGeometry(.035,.025,.28,8), M('#5a3a22'), x,.14,z, g);
+  mk(new THREE.PlaneGeometry(1.2,.5), M('#2a1d18'), 0,.6,.352, g);
+  const grille = tex(latticeCv('#b07a4a','#000',false)); grille.wrapS = grille.wrapT = THREE.RepeatWrapping; grille.repeat.set(2.4,1);
+  mk(new THREE.PlaneGeometry(1.2,.5), new THREE.MeshLambertMaterial({map:grille,alphaTest:.5}), 0,.6,.356, g).castShadow = false;
+  mk(rb(1.36,.04,.66,.02), M('#3b2a26',{roughness:.5}), 0,1.0,0, g);
+  mk(new THREE.CylinderGeometry(.27,.27,.03,32), steel, -.25,1.035,0, g);
+  record = new THREE.Group(); record.position.set(-.25,1.055,0); g.add(record);
+  mk(new THREE.CylinderGeometry(.255,.255,.008,40), M('#151010',{roughness:.25}), 0,0,0, record);
+  recLabel = new THREE.MeshStandardMaterial({color:RANI,roughness:.6});
+  mk(new THREE.CylinderGeometry(.085,.085,.01,24), recLabel, 0,.001,0, record);
+  mk(new THREE.BoxGeometry(.03,.012,.12), M('#fff3e0'), .04,.007,0, record);
+  arm = new THREE.Group(); arm.position.set(.25,1.07,-.2); g.add(arm);
+  mk(new THREE.CylinderGeometry(.04,.05,.06,12), steel, 0,0,0, arm);
+  mk(new THREE.BoxGeometry(.025,.02,.42), steel, -.06,.04,.2, arm).rotation.y = .3;
+  mk(new THREE.BoxGeometry(.06,.03,.07), M('#3b2a26'), -.13,.03,.4, arm);
+  for(const x of [.45,.56]) mk(new THREE.CylinderGeometry(.03,.03,.03,12), M(GOLD,{metalness:.6,roughness:.4}), x,1.03,.22, g);
+  const cr = new THREE.Group(); cr.position.set(1.05,0,.1); cr.rotation.y = .2; g.add(cr);
+  mk(rb(.5,.36,.4,.03), M('#b9825a'), 0,.18,0, cr);
+  tracks.forEach((t,i) => mk(new THREE.BoxGeometry(.4,.4,.015), M(t.c), 0,.3+(i%2)*.01,-.12+i*.07, cr).rotation.x = -.18);
+  tag(g,'the record player · pick a song','music'); contact(0,0,1.9,1.1,g,.035);
+  const rugTex = tex(cv(512,360,(x,w,h) => {
+    x.fillStyle='#8a3f36'; x.fillRect(0,0,w,h); x.fillStyle='#eed8b4'; x.fillRect(14,14,w-28,h-28); x.fillStyle='#2f5a5e'; x.fillRect(26,26,w-52,h-52);
+    x.fillStyle='#a8584a'; x.fillRect(46,46,w-92,h-92);
+    x.fillStyle='#f1d9a8'; for(let i=0;i<14;i++){ starPath(x,60+i*30,36,7); x.fill(); starPath(x,60+i*30,h-36,7); x.fill(); }
+    x.drawImage(softMandalaCv,w/2-120,h/2-120,240,240);
+  }));
+  const rug = mk(new THREE.PlaneGeometry(3.4,2.4), new THREE.MeshLambertMaterial({map:rugTex,polygonOffset:true,polygonOffsetFactor:-2}), .3,.02,1.1, g); rug.rotation.x = -Math.PI/2; rug.castShadow = false; rug.receiveShadow = true;
+  for(const [x,z,c,ry] of [[-.75,1.7,SOFT.rani,.3],[.6,1.95,SOFT.peacock,-.2],[1.5,1.2,SOFT.marigold,-.9]]){
+    const cu = new THREE.Group(); cu.position.set(x,0,z); cu.rotation.y = ry; g.add(cu);
+    mk(rb(.75,.16,.55,.07), M(c), 0,.1,0, cu);
+    mk(new THREE.CapsuleGeometry(.1,.5,4,10), M(c), 0,.25,-.24, cu).rotation.z = Math.PI/2;
+    contact(0,0,1.0,.8,cu,.035);
+  }
+  const fl = new THREE.Group(); fl.position.set(-1.25,0,.55); g.add(fl);
+  mk(new THREE.CylinderGeometry(.16,.13,.42,6), lanternMat, 0,.24,0, fl);
+  mk(new THREE.SphereGeometry(.16,12,6,0,Math.PI*2,0,Math.PI/2), M(GOLD,{metalness:.5,roughness:.4}), 0,.45,0, fl);
+  mk(new THREE.ConeGeometry(.03,.16,6), M(GOLD,{metalness:.5,roughness:.4}), 0,.66,0, fl);
+  glow(lampMat,1.4,0,.3,0,fl);
+  const fll = new THREE.PointLight('#ffb35c',1,5,2); fll.position.set(0,.6,.2); fl.add(fll); warm.push([fll,1,4]);
+  tag(fl,'a fanoos, lit for the evening'); contact(0,0,.7,.7,fl,.035);
+  const ms = spots.find(s => s.id === 'music'); ms.P = record.getWorldPosition(V(0,0,0)); ms.at = ms.P.clone().add(V(0,.75,0));
+
+  buildFluff();
+}
+
+// a shawarma wrap: khubz rolled round the filling, in a paper sleeve, lying on its side
+let wrapMats;
+function wrap(parent,x,y,z,ry,sc=1){
+  wrapMats ||= [M('#e7c189',{roughness:.9}), M('#f4ecdc',{roughness:.95}), M('#a8582a',{roughness:.7}), M('#7fa84e',{roughness:.8})];
+  const [bread,paper,meat,leaf] = wrapMats, g = new THREE.Group(); g.position.set(x,y,z); g.rotation.y = ry; g.scale.setScalar(sc); parent.add(g);
+  const r = new THREE.Group(); r.rotation.z = Math.PI/2; r.position.y = .05; g.add(r);
+  mk(new THREE.CylinderGeometry(.05,.05,.24,14), bread, 0,0,0, r);
+  mk(new THREE.CylinderGeometry(.054,.054,.13,14), paper, 0,-.055,0, r);
+  mk(new THREE.CylinderGeometry(.044,.044,.012,12), meat, 0,.12,0, r);
+  mk(new THREE.SphereGeometry(.02,6,4), leaf, .015,.128,.012, r);
+  return g;
+}
+
+// a desert camp on the sand beside the stand: a goat-hair tent, a sadu rug and majlis cushions, tea, a campfire and the guest book
+const CAMP = V(-3.7,0,-4.3), FIRE = V(0,0,0), FW = .75;
+function buildCamp(){
+  const c = new THREE.Group(); c.position.copy(CAMP); c.rotation.y = 1.25; scene.add(c);   // open to the promenade
+  const saduTex = tex(saduCv), saduM = new THREE.MeshLambertMaterial({map:saduTex}), red = M('#9c3029',{roughness:.95}), black = M('#332823',{roughness:.95}), cream = M('#eadcc2',{roughness:.95});
+  const wood = M('#8a5a3a',{roughness:.7}), rope = new THREE.LineBasicMaterial({color:'#c9b08a'});
+  const rod = (a,b,r,mat,parent=c) => { const d = V(0,0,0).subVectors(b,a), m = mk(new THREE.CylinderGeometry(r,r,d.length(),6), mat, (a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2, parent); m.quaternion.setFromUnitVectors(V(0,1,0), d.normalize()); return m; };
+
+  // the tent: woven goat hair, low at the back and open at the front, its roof sagging between the poles
+  const hairTex = tex(cv(256,256,(x,w,h) => { x.fillStyle='#54423a'; x.fillRect(0,0,w,h); for(let y=0;y<h;y+=32){ x.fillStyle='rgba(30,20,16,.45)'; x.fillRect(0,y,w,3); x.fillStyle='rgba(150,124,100,.35)'; x.fillRect(0,y+15,w,2); } for(let i=0;i<600;i++){ x.fillStyle = rnd() < .5 ? 'rgba(25,18,14,.3)' : 'rgba(150,128,104,.25)'; x.fillRect(rnd()*w,rnd()*h,1,4); } }),[2,2]);
+  const hairM = new THREE.MeshLambertMaterial({map:hairTex,side:THREE.DoubleSide});
+  const roofH = (x,z) => 1.02 + .85*smooth(-2.25,-.95,z) - .3*smooth(-.95,.05,z) - .13*Math.sin(Math.PI*x/1.5)**2 - .2*smooth(1.5,1.75,Math.abs(x));
+  const rg = new THREE.PlaneGeometry(3.5,2.4,20,12); rg.rotateX(-Math.PI/2); rg.translate(0,0,-1.1);
+  const rp = rg.attributes.position; for(let i=0;i<rp.count;i++) rp.setY(i, roofH(rp.getX(i),rp.getZ(i)));
+  rg.computeVertexNormals(); mk(rg,hairM,0,0,0,c);
+  for(const s of [-1,1]){   // side walls under the back two thirds of the roof
+    const sh = new THREE.Shape(); sh.moveTo(2.25,0);
+    for(let k=0;k<=10;k++){ const z = -2.25+k*.165; sh.lineTo(-z, roofH(s*1.6,z)-.03); }
+    sh.lineTo(.6,0); sh.closePath();
+    mk(new THREE.ShapeGeometry(sh), hairM, s*1.6,0,0,c).rotation.y = Math.PI/2;
+  }
+  mk(new THREE.PlaneGeometry(3.2,1.04), hairM, 0,.5,-2.24, c).rotation.x = .1;
+  const qata = new THREE.MeshLambertMaterial({map:tex(saduCv,[3,1])});   // the woven sadu partition at the back, seen through the open front
+  mk(new THREE.PlaneGeometry(3.1,.86), qata, 0,.47,-2.12, c).rotation.x = .1;
+  const vg = new THREE.PlaneGeometry(3.4,.16,24,1), vp = vg.attributes.position;   // a sadu valance along the front edge
+  for(let i=0;i<vp.count;i++) vp.setY(i, roofH(vp.getX(i),.05) - .03 - (vp.getY(i) < 0 ? .16 : 0));
+  vg.computeVertexNormals(); mk(vg, new THREE.MeshLambertMaterial({map:tex(saduCv,[4,1]),side:THREE.DoubleSide}), 0,0,.06, c);
+  for(const x of [-1.5,0,1.5]){
+    mk(new THREE.CylinderGeometry(.03,.035,roofH(x,0),6), wood, x,roofH(x,0)/2,.03, c);
+    mk(new THREE.CylinderGeometry(.03,.035,roofH(x,-.95),6), wood, x,roofH(x,-.95)/2,-.95, c);
+  }
+  for(const [a,b] of [[V(-1.5,1.5,.03),V(-2.2,0,.95)],[V(1.5,1.5,.03),V(2.2,0,.95)],[V(-1.7,1.55,-.95),V(-2.6,0,-.95)],[V(1.7,1.55,-.95),V(2.6,0,-.95)]]){
+    c.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),rope)); rod(b,V(b.x,.12,b.z),.02,wood);
+  }
+  const lamp = new THREE.Group(); lamp.position.set(0,1.05,-.25); c.add(lamp);   // a fanoos hanging inside the mouth of the tent
+  mk(new THREE.CylinderGeometry(.11,.09,.26,6), lanternMat, 0,0,0, lamp);
+  mk(new THREE.ConeGeometry(.1,.12,6), M(GOLD,{metalness:.5,roughness:.4}), 0,.19,0, lamp);
+  glow(lampMat,1.1,0,0,0,lamp);
+  const tl = new THREE.PointLight('#ffb35c',.5,4.5,2); tl.position.set(0,.9,-.6); c.add(tl); warm.push([tl,.4,2.4]);
+  tag(c,"a bait al sha'ar: a tent woven from goat hair");
+
+  // a sadu rug in front, another inside, and a majlis of floor cushions
+  const rug = mk(new THREE.PlaneGeometry(2.6,1.6), new THREE.MeshLambertMaterial({map:saduTex,polygonOffset:true,polygonOffsetFactor:-2}), 0,.03,.95, c); rug.rotation.x = -Math.PI/2; rug.castShadow = false;
+  const rug2 = mk(new THREE.PlaneGeometry(3.0,1.9), new THREE.MeshLambertMaterial({map:tex(saduCv,[2,1]),polygonOffset:true,polygonOffsetFactor:-2}), 0,.03,-1.15, c); rug2.rotation.x = -Math.PI/2; rug2.castShadow = false;
+  tag(rug,'al sadu: bedouin weaving, red and black chevrons');
+  const seat = (x,z,ry,len) => {   // a floor mattress with upright cushions behind it
+    const g = new THREE.Group(); g.position.set(x,0,z); g.rotation.y = ry; c.add(g);
+    mk(rb(len,.12,.5,.05), saduM, 0,.08,0, g);
+    for(let i=0;i<Math.round(len/.62);i++){ const m = mk(rb(.56,.42,.16,.07), i%2 ? black : red, (i+.5)*.62-len/2,.34,-.22, g); m.rotation.x = -.2; }
+    for(const s of [-1,1]) mk(new THREE.CylinderGeometry(.09,.09,.44,12), cream, s*(len/2+.02),.2,0, g).rotation.x = Math.PI/2;
+    tag(g,'majlis cushions, room for one more');
+  };
+  seat(0,-1.75,0,2.5); seat(-1.55,.95,Math.PI/2,1.4);
+  for(const [x,z,m] of [[-.65,1.45,red],[.7,1.5,cream]]){ const p = mk(rb(.42,.1,.42,.05), m, x,.08,z, c); p.rotation.y = rnd(); tag(p,'majlis cushions, room for one more'); }
+
+  // tea on a brass tray: a dallah, little glasses of tea and a dish of dates
+  const tray = new THREE.Group(); tray.position.set(.05,.04,.95); c.add(tray);
+  const brassM = M('#d9a441',{metalness:.75,roughness:.28});
+  mk(new THREE.CylinderGeometry(.34,.32,.025,28), brassM, 0,0,0, tray);
+  mk(dallahGeo, brassM, -.1,.012,-.05, tray).scale.setScalar(1.15);
+  const glassGeo = new THREE.LatheGeometry([[0,0],[.028,0],[.03,.012],[.021,.05],[.03,.09],[.032,.1]].map(([a,b]) => new THREE.Vector2(a,b)),14), teaM = M('#b5602a',{roughness:.15,transparent:true,opacity:.8});
+  for(const [x,z] of [[.12,.12],[.2,-.04],[.05,.2],[-.15,.17]]) mk(glassGeo, teaM, x,.012,z, tray);
+  mk(new THREE.CylinderGeometry(.08,.06,.025,16), cream, .16,.02,-.18, tray);
+  for(let i=0;i<6;i++) mk(new THREE.SphereGeometry(.022,8,6), M('#5a2f1c',{roughness:.5}), .16+Math.cos(i)*.04,.045,-.18+Math.sin(i)*.04, tray).scale.set(1,.8,1.5);
+  tag(tray,'tea and dates, help yourself');
+  const sw = new THREE.Group(); sw.position.set(.66,.035,.6); c.add(sw);   // and shawarma from the stand, beside the tea
+  mk(new THREE.CylinderGeometry(.17,.15,.015,20), cream, 0,.008,0, sw);
+  wrap(sw,0,.015,-.05,.4,1.1); wrap(sw,.02,.015,.065,.2,1.1);
+  tag(sw,'shawarma from the stand, still warm');
+
+  // the campfire: a ring of stones, crossed logs, embers, flames and three marshmallows on sticks
+  const fire = new THREE.Group(); fire.position.set(2.05,0,.95); c.add(fire);
+  const rock = lumpy(.18);
+  for(let i=0;i<9;i++){ const a = i/9*Math.PI*2; mk(rock, M(i%2 ? '#8c7d70' : '#a39282'), Math.cos(a)*.42,.05,Math.sin(a)*.42, fire).scale.set(.12,.08,.1); }
+  const logM = M('#6b4a32',{roughness:.9});
+  for(let i=0;i<4;i++){ const a = i/4*Math.PI*2+.4; rod(V(Math.cos(a)*.3,.02,Math.sin(a)*.3), V(Math.cos(a)*.03,.3,Math.sin(a)*.03), .045, logM, fire); }
+  const ember = new THREE.MeshBasicMaterial({color:'#ff6a20'});
+  for(let i=0;i<7;i++) mk(rock, ember, (rnd()-.5)*.3,.03,(rnd()-.5)*.3, fire).scale.set(.05,.03,.05);
+  for(const [x,z,s,col] of [[0,0,1,'#ff8a2a'],[.07,.04,.7,'#ffb347'],[-.06,-.05,.75,'#ff9a3a'],[0,0,.5,'#ffe08a']]){
+    const f = new THREE.Mesh(new THREE.ConeGeometry(.11*s,.5*s,8), new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9,depthWrite:false}));
+    f.geometry.translate(0,.25*s,0); f.position.set(x,.08,z); fire.add(f); A.fire.push(f);
+  }
+  glow(glowMat('#ff8a3a',.9),2.4,0,.35,0,fire);
+  fireLight = new THREE.PointLight('#ff8a3a',1.5,8,2); fireLight.position.set(0,.6,0); fire.add(fireLight);
+  const stick = M('#8a6a45'), mallow = new THREE.CapsuleGeometry(.035,.05,4,8);
+  for(const [a,col] of [[-1.05,'#fbf4ea'],[-.6,'#d9a466']]){   // two sticks propped on the stones, leaning in over the flames
+    const base = V(Math.cos(a)*1.0,0,Math.sin(a)*1.0), tip = V(-Math.cos(a)*.08,.5,-Math.sin(a)*.08);
+    rod(base,tip,.012,stick,fire);
+    const m = mk(mallow, M(col,{roughness:.9}), tip.x,tip.y,tip.z, fire); m.quaternion.setFromUnitVectors(V(0,1,0), V(0,0,0).subVectors(tip,base).normalize());
+  }
+  const kettle = mk(new THREE.LatheGeometry([[0,0],[.09,0],[.1,.05],[.085,.1],[.04,.13],[0,.14]].map(([a,b]) => new THREE.Vector2(a,b)),16), M('#2e2a28',{roughness:.5}), .5,.02,-.36, fire);
+  mk(new THREE.TorusGeometry(.06,.008,6,16,Math.PI), M('#2e2a28'), 0,.14,0, kettle);
+  tag(fire,'marshmallows, roasting (one is already gone)');
+  for(let i=0;i<3;i++) mk(new THREE.CylinderGeometry(.06,.06,.7,8), logM, 1.95,.07+(i>1?.11:0),-1.05+(i%2)*.13-(i>1?.065:0), c).rotation.z = Math.PI/2;   // more wood for later
+
+  // the guest book, open on a low crate by the tent
+  const gb = new THREE.Group(); gb.position.set(1.85,0,-.45); gb.rotation.y = -.3; c.add(gb);
+  mk(rb(.5,.34,.38,.04), wood, 0,.17,0, gb);
+  mk(rb(.56,.025,.4,.01), M('#7a2a24'), 0,.355,0, gb);
+  const pageTex = tex(cv(128,160,(x,w,h) => { x.fillStyle=CREAM; x.fillRect(0,0,w,h); x.strokeStyle=INK; x.lineWidth=2; for(let y=22;y<h-14;y+=16){ x.beginPath(); x.moveTo(12,y); for(let i=12;i<w-14-rnd()*40;i+=6) x.lineTo(i,y-2+Math.sin(i*.5)*2.5); x.stroke(); } }));
+  for(const s of [-1,1]){ const pg = mk(new THREE.PlaneGeometry(.25,.36), new THREE.MeshLambertMaterial({map:pageTex}), s*.13,.375,0, gb); pg.rotation.set(-Math.PI/2,s*.12,0); pg.castShadow = false; }
+  mk(new THREE.CylinderGeometry(.008,.008,.2,6), M('#2b211d'), .14,.39,.05, gb).rotation.set(Math.PI/2,0,.6);
+  const cd = new THREE.Group(); cd.position.set(-.18,.355,.12); gb.add(cd);   // a candle to read by
+  mk(new THREE.CylinderGeometry(.025,.025,.08,10), cream, 0,.04,0, cd);
+  const cf = new THREE.Mesh(new THREE.ConeGeometry(.012,.04,6), new THREE.MeshBasicMaterial({color:'#ffd36b'})); cf.position.y = .1; cd.add(cf); A.flames.push(cf);
+  glow(glowMat('#ffab45',.7),.35,0,.1,0,cd);
+  tag(gb,'the guest book: read it, sign it','guest-book');
+
+  // the UAE flag, small, on a pole at the back corner of the tent
+  const flagTex = tex(cv(256,128,(x) => { x.fillStyle='#2f7048'; x.fillRect(0,0,256,43); x.fillStyle='#f1ebe0'; x.fillRect(0,43,256,42); x.fillStyle='#2b2624'; x.fillRect(0,85,256,43); x.fillStyle='#bf463f'; x.fillRect(0,0,64,128); }));
+  flagGeo = new THREE.PlaneGeometry(FW,FW/2,12,6); flagGeo.translate(FW/2,0,0); flagBase = flagGeo.attributes.position.array.slice();
+  const fg = new THREE.Group(); fg.position.set(-1.72,0,-2.1); c.add(fg);
+  mk(flagGeo, new THREE.MeshLambertMaterial({map:flagTex,side:THREE.DoubleSide}), 0,2.2,0, fg);
+  mk(new THREE.CylinderGeometry(.02,.028,2.42,8), M('#d9d2c8',{metalness:.5,roughness:.4}), 0,1.21,0, fg);
+  mk(new THREE.SphereGeometry(.045,10,8), M(GOLD,{metalness:.7,roughness:.3}), 0,2.44,0, fg);
+  tag(fg,'the UAE flag, flying over the camp');
+
+  c.updateMatrixWorld(true); fire.getWorldPosition(FIRE);
+  const gs = spots.find(s => s.id === 'guest-book'); gs.P = gb.getWorldPosition(V(0,0,0)); gs.at = gs.P.clone().add(V(0,.75,0));
+  gs.cam = stops[1].pos.clone().lerp(gs.P,.3); gs.look = gs.P.clone();
+}
+
+// a fluffy white cat who wanders the promenade
+const F = {x:1, z:-5.8, dir:.6, tx:1, tz:-5.8, wait:3, sit:1, ph:0, face:false};
+let fluff, fBody, fHead, fTail; const fLegs = [];
+function buildFluff(){
+  const W = M('#fbf7f2',{roughness:1,emissive:'#40362f'}), Pk = M('#f6b3c0'), Ey = new THREE.MeshStandardMaterial({color:'#7cc4f0',emissive:'#1d4a66',roughness:.3}), K = M('#20140e');
+  const puff = lumpy(.06);
+  fluff = new THREE.Group(); scene.add(fluff);
+  fBody = new THREE.Group(); fBody.position.y = .3; fluff.add(fBody);
+  const blob = (x,y,z,sx,sy,sz,p=fBody,m=W) => { const o = mk(puff,m,x,y,z,p); o.scale.set(sx,sy,sz); return o; };
+  blob(0,0,0,.2,.18,.31);
+  blob(0,.04,.2,.17,.17,.14); blob(0,-.06,.25,.12,.11,.1);   // a big chest ruff
+  for(const s of [-1,1]) blob(s*.08,.0,-.15,.13,.15,.15);   // fluffy haunches
+  fHead = new THREE.Group(); fHead.position.set(0,.13,.3); fBody.add(fHead);
+  blob(0,0,0,.15,.13,.13,fHead);
+  for(const s of [-1,1]){
+    blob(s*.085,-.045,.04,.075,.065,.07,fHead);
+    mk(new THREE.ConeGeometry(.05,.09,4),W,s*.075,.115,-.01,fHead).rotation.set(0,Math.PI/4,-s*.25);
+    mk(new THREE.ConeGeometry(.028,.055,4),Pk,s*.073,.11,.012,fHead).rotation.set(0,Math.PI/4,-s*.25);
+    const ey = blob(s*.052,.015,.118,.024,.028,.014,fHead,Ey); blob(0,0,.75,.35,.75,.4,ey,K);
+  }
+  blob(0,-.03,.13,.018,.013,.012,fHead,Pk);
+  fTail = new THREE.Group(); fTail.position.set(0,.05,-.3); fBody.add(fTail);
+  for(let i=0;i<10;i++){ const k = i/9; blob(0,.02+k*.3,-.03-Math.sin(k*2.4)*.13,.095-k*.03,.095-k*.03,.095-k*.03,fTail); }   // a plume that curls up and over
+  for(const [x,z] of [[.09,.17],[-.09,.17],[.09,-.17],[-.09,-.17]]){ const l = new THREE.Group(); l.position.set(x,.24,z); fluff.add(l); mk(new THREE.CylinderGeometry(.045,.04,.22,8),W,0,-.11,0,l); blob(0,-.22,.015,.05,.03,.06,l); fLegs.push(l); }
+  fluff.scale.setScalar(1.25); contact(0,0,.75,.6,fluff,.04);
+  tag(fluff,'a fluffy white visitor. simba pretends not to notice (he notices)');
+  fluff.traverse(o => { if(o.isMesh) o.userData.cat = 'fluff'; });
+}
+function fluffStep(dt,t){
+  const turn = (want,rate) => { F.dir += clamp(Math.atan2(Math.sin(want-F.dir),Math.cos(want-F.dir)),-dt*rate,dt*rate); };
+  if(F.wait > 0){
+    F.wait -= dt; F.sit = Math.min(1,F.sit+dt*2.5);
+    if(F.face) turn(Math.atan2(camera.position.x-F.x,camera.position.z-F.z),3);
+    if(F.wait <= 0){ F.face = false; F.tx = -.5+Math.random()*4.3; F.tz = -6.8+Math.random()*1.8; }   // she keeps to the promenade in front of the stand, clear of the campfire
+  } else {
+    F.sit = Math.max(0,F.sit-dt*3);
+    const dx = F.tx-F.x, dz = F.tz-F.z, d = Math.hypot(dx,dz), want = Math.atan2(dx,dz), off = Math.abs(Math.atan2(Math.sin(want-F.dir),Math.cos(want-F.dir)));
+    turn(want,2.6);
+    if(d < .08) F.wait = 2.5+Math.random()*5;
+    else if(off < 1.2){ const v = Math.min(d,.55*dt); F.x += Math.sin(F.dir)*v; F.z += Math.cos(F.dir)*v; F.ph += dt*10; }
+  }
+  const w = Math.max(0,1-F.sit*2);
+  fluff.position.set(F.x,0,F.z); fluff.rotation.y = F.dir;
+  fLegs.forEach((l,i) => l.rotation.x = Math.sin(F.ph+(i===0||i===3?0:Math.PI))*.55*w - (i>1 ? F.sit*.9 : 0));
+  fBody.position.y = .3 + Math.abs(Math.sin(F.ph))*.012*w - F.sit*.07;
+  fBody.rotation.x = -F.sit*.32; fHead.rotation.x = F.sit*.3; fHead.rotation.y = Math.sin(t*.6)*.45*F.sit;
+  fTail.rotation.z = Math.sin(t*2.2)*.35; fTail.rotation.x = -.2+F.sit*.5;
+}
+
+function buildLife(){
+  // patang kites, one of them a tiger
+  const kiteTex = tiger => tex(cv(256,256,(x) => {
+    x.beginPath(); x.moveTo(128,4); x.lineTo(252,128); x.lineTo(128,252); x.lineTo(4,128); x.closePath(); x.save(); x.clip();
+    if(tiger){ x.fillStyle=MARIGOLD; x.fillRect(0,0,256,256); tigerFace(x,128,136,58); }
+    else { x.fillStyle=RANI; x.fillRect(0,0,256,256); x.fillStyle=PEACOCK; x.fillRect(0,128,256,128); x.fillStyle=MARIGOLD; x.beginPath(); x.arc(128,128,36,0,7); x.fill(); }
+    x.restore(); x.strokeStyle=INK; x.lineWidth=6; x.stroke(); x.beginPath(); x.moveTo(128,4); x.lineTo(128,252); x.moveTo(30,110); x.quadraticCurveTo(128,40,226,110); x.lineWidth=3; x.stroke();
+  }));
+  const tailMat = new THREE.LineBasicMaterial({color:RANI}), strMat = new THREE.LineBasicMaterial({color:'#fff1df',transparent:true,opacity:.6});
+  for(const [b,t] of [[V(-12,9,-12),true],[V(-19,12.5,-19),false]]){
+    const k = new THREE.Mesh(new THREE.PlaneGeometry(2,2), new THREE.MeshLambertMaterial({map:kiteTex(t),alphaTest:.5,side:THREE.DoubleSide,emissive:'#ff9a5c',emissiveIntensity:.15}));
+    scene.add(k);
+    const tail = new THREE.Line(new THREE.BufferGeometry().setFromPoints([...Array(10)].map(()=>V(0,0,0))),tailMat); tail.frustumCulled = false; scene.add(tail);
+    const str = new THREE.Line(new THREE.BufferGeometry().setFromPoints([V(0,0,0),V(-4.5,0,9)]),strMat); str.frustumCulled = false; scene.add(str);
+    A.kites.push({k,tail,str,b,ph:rnd()*6});
+    tag(k, t ? 'a tiger patang over al heera' : 'a patang, dancing on the breeze');
+  }
+  // gulls
+  const wGeo = new THREE.PlaneGeometry(.8,.2); wGeo.translate(.4,0,0);
+  const wMat = new THREE.MeshBasicMaterial({color:'#4a3438',side:THREE.DoubleSide});
+  for(let i=0;i<6;i++){
+    const g = new THREE.Group(), l = new THREE.Mesh(wGeo,wMat), r = new THREE.Mesh(wGeo,wMat); l.rotation.y = Math.PI; g.add(l,r); scene.add(g);
+    A.birds.push({g,l,r,ph:i*1.1,R:14+rnd()*10,c:V(-22+rnd()*8,20+rnd()*8,-30+rnd()*10)});
+  }
+}
+
+/* ---------- day and night ---------- */
+const C = h => new THREE.Color(h);
+// three moments: a deep sunset (0), dusk (.5) and night (1)
+const pal = {top:['#2a2a72','#1a1d52','#070d24'], band:['#e0457b','#7c3a7c','#15204a'], mid:['#ff5f1f','#e2507f','#1d2a52'], glow:['#ffc23a','#ff7a4a','#3c4a80'],
+  fog:['#f07a48','#8e4f78','#141d38'], hs:['#ffc49a','#c99ab8','#6676b8'], hg:['#8a4a34','#4a2a3a','#151020'], key:['#ff8a3c','#ff8f7a','#9fb3ff'],
+  sea:['#167986','#2a4f78','#10304d'], cloud:['#ff8466','#b4508a','#2e3868'], sun:['#ffffff','#ff8a5a','#ff6a4a'], rim:['#ff9a70','#c98ab8','#7088d0']};
+for(const k in pal) pal[k] = pal[k].map(C);
+const K3 = (a,b,c,k) => k < .5 ? lerp(a,b,k*2) : lerp(b,c,k*2-1);
+const KC = (out,[a,b,c],k) => k < .5 ? out.lerpColors(a,b,k*2) : out.lerpColors(b,c,k*2-1);
+const ramp = (a,b,k) => clamp((k-a)/(b-a),0,1);
+const DAY = 180;   // seconds from sunset to full night
+let tod = 0, dayClock = 0, night = false;
+function applyTod(k){
+  KC(skyU.top.value,pal.top,k); KC(skyU.band.value,pal.band,k); KC(skyU.mid.value,pal.mid,k); KC(skyU.glow.value,pal.glow,k);
+  KC(scene.fog.color,pal.fog,k);
+  KC(hemi.color,pal.hs,k); KC(hemi.groundColor,pal.hg,k); hemi.intensity = K3(1.15,.8,.45,k);
+  KC(key.color,pal.key,k); key.intensity = K3(2.8,1.3,.55,k); rim.intensity = K3(1.5,.5,0,k);
+  KC(seaMat.color,pal.sea,k); KC(cloudMat.color,pal.cloud,k);
+  for(const m of winMats) m.emissiveIntensity = K3(.25,1,1.5,k);
+  KC(rimU.uRimCol.value,pal.rim,k); rimU.uRimK.value = K3(.28,.24,.2,k); crownMat.emissiveIntensity = K3(0,.3,.5,k); mosqueMat.emissiveIntensity = K3(0,.08,.14,k);
+  lampMat.opacity = K3(.5,.85,1,k); lanternMat.emissiveIntensity = K3(1.2,2,2.4,k);
+  for(const [l,a,b] of warm) l.intensity = lerp(a,b,ramp(.2,1,k));
+  const sk = ramp(0,.55,k);   // the sun is down by the end of dusk
+  sunSpr.position.y = surya.position.y = lerp(SUN.y,-30,sk); KC(sunSpr.material.color,pal.sun,k);
+  sunSpr.material.opacity = 1-ramp(.4,.6,k); surya.material.opacity = .1*(1-sk);
+  skyU.sunDir.value.copy(sunSpr.position).normalize();
+  moon.material.opacity = stars.material.uniforms.uOp.value = ramp(.5,.9,k);
+  renderer.toneMappingExposure = K3(1.05,1,1.15,k);
+}
+
+/* ---------- camera ---------- */
+const camPos = V(3.2,4.6,10.5), camLook = V(1.6,2.2,-10);   // a short push-in to the stand
+let tw = null, yaw = 0, pitch = 0, yawT = 0, pitchT = 0, pull = 0, cur = HOME, view = null, entered = false;
+const ease = k => k<.5 ? 4*k*k*k : 1-Math.pow(-2*k+2,3)/2;
+function flyTo(pos,look,dur,done){
+  tw = {t:0, dur:calm?.001:dur, arc:pos.distanceTo(camPos) > 1 ? .35 : 0, p0:camPos.clone(), l0:camLook.clone(), p1:pos.clone(), l1:look.clone(), done};
+  yawT = pitchT = 0; $('#labels').classList.add('moving');
+}
+const sph = new THREE.Spherical(), tmp = V(0,0,0), tmp2 = V(0,0,0);
+function applyCam(t){
+  yaw += (yawT-yaw)*.08; pitch += (pitchT-pitch)*.08;
+  sph.setFromVector3(tmp.subVectors(camLook,camPos)); sph.theta += yaw; sph.phi = clamp(sph.phi-pitch,.35,2.8);
+  camera.position.copy(camPos); camera.position.y += Math.sin(t*.6)*.03;
+  pull += ((camera.aspect < .8 && !view ? 2.4 : 0) - pull)*.08;   // portrait screens: step back so the stand fits
+  camera.position.addScaledVector(tmp.normalize(), -pull);
+  camera.lookAt(tmp2.setFromSpherical(sph).add(camera.position));
+}
+function resize(){
+  const w = innerWidth, h = innerHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75)); renderer.setSize(w,h,false);
+  camera.aspect = w/h; camera.fov = w/h < .8 ? 68 : 50; camera.updateProjectionMatrix();
+  if(stars) stars.material.uniforms.uPR.value = renderer.getPixelRatio();
+}
+
+/* ---------- labels and picking ---------- */
+const labelEls = $$('.label');
+let labelSize = [];
+addEventListener('resize', () => labelSize = []);
+function placeLabels(){
+  const W = innerWidth, H = innerHeight, show = entered && !view, vis = [];
+  spots.forEach((s,i) => {
+    const el = labelEls[i]; let on = false;
+    if(show && camera.position.distanceTo(s.at) < s.range){
+      tmp.copy(s.at).project(camera);
+      if(tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05){ on = true; vis.push({el, i, x:(tmp.x+1)/2*W, y:(1-tmp.y)/2*H}); }
+    }
+    if(el.hidden === on) el.hidden = !on;
+  });
+  // the lowest label keeps its place; any label that would overlap one below it lifts up on a longer stem
+  vis.sort((a,b) => b.y-a.y);
+  const placed = [];
+  for(const L of vis){
+    const sz = labelSize[L.i] ||= [L.el.offsetWidth, L.el.offsetHeight];
+    L.w = sz[0]; L.h = sz[1]; L.top = L.y-10-L.h; L.x = clamp(L.x, L.w/2+8, W-L.w/2-8);   // a label near the edge slides in rather than being cut off
+    for(let pass=0; pass<4; pass++){
+      let moved = false;
+      for(const P of placed) if(Math.abs(L.x-P.x) < (L.w+P.w)/2+6 && L.top < P.top+P.h+6 && L.top+L.h > P.top-6){ L.top = P.top-L.h-6; moved = true; }
+      if(!moved) break;
+    }
+    placed.push(L);
+    L.el.style.transform = `translate(${L.x-L.w/2}px,${L.top}px)`;
+    L.el.style.setProperty('--stem', Math.max(8,L.y-L.top-L.h-2)+'px');
+  }
+}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let ptr = null, hoverDirty = false, lookX = 0;
+function hitAt(x,y){ ndc.set(x/innerWidth*2-1, -(y/innerHeight)*2+1); ray.setFromCamera(ndc,camera); const h = ray.intersectObjects(pick,false)[0]; return h ? h.object.userData : null; }
+let joy = 0, grump = 0, petDist = 0, heartAt = 0, lastPet = null;
+const spotTips = {head:'scritches ♥ his favourite spot', body:'nice, but he likes head scratches more', tail:'hey, not the tail!'};
+function hover(){
+  const tip = $('#tip');
+  const ok = ptr && entered && !tw && (!view || view === 'simba') && (!ptr.down || ptr.simba);
+  const u = ok ? hitAt(ptr.x,ptr.y) : null, spot = u && u.spot;
+  if(!ok || (view && !spot)){ tip.hidden = true; canvas.classList.remove('hot','pet'); lastPet = null; return; }
+  if(spot){ if(lastPet) stroke(spot, Math.hypot(ptr.x-lastPet.x, ptr.y-lastPet.y), ptr.x, ptr.y); lastPet = {x:ptr.x, y:ptr.y}; }
+  else lastPet = null;
+  const text = spot ? (joy > .08 || grump > .3 ? spotTips[grump > .3 ? 'tail' : spot] : view ? 'stroke his head to pet him' : 'simba · stroke his head, or click to meet him') : u && u.tip;
+  if(text){ tip.textContent = text; tip.hidden = false; tip.style.transform = `translate(${Math.min(ptr.x+16,innerWidth-tip.offsetWidth-8)}px,${ptr.y-36}px)`; }
+  else tip.hidden = true;
+  canvas.classList.toggle('hot', !!(u && u.go) && !spot);
+  canvas.classList.toggle('pet', !!spot);
+}
+// a stroke of d pixels over one part of simba
+function stroke(spot,d,x,y){
+  if(d < 1) return;
+  if(spot === 'tail'){ grump = 1; return; }
+  const g = spot === 'head' ? 1 : .35;
+  joy = Math.min(1, joy + d*.005*g); petDist += d*g;
+  const now = performance.now();
+  if(spot === 'head' && now-heartAt > 220){ heartAt = now; hearts(x,y,1); }
+  if(petDist > 280){ petDist = 0; addPet(); }
+}
+function addPet(){ pets++; try{ localStorage.setItem('simba-pets',pets); }catch(e){} showPets(); }
+
+/* ---------- sound: a soft sea, a breeze, the campfire, crickets after dark; a purr and a mew ---------- */
+let ac = null, master = null, bus = null, harpOut = null, step = 0, nextAt = 0, soundOn = false, purrG = null, purrLevel = 0, noiseBuf = null, fireG = null, fireSet = -1, fireNear = 0, crickAt = 0, track = 0, playing = false;
+function audioInit(){
+  try{
+    ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0; master.connect(ac.destination);
+    const len = ac.sampleRate*4, buf = ac.createBuffer(1,len,ac.sampleRate), d = buf.getChannelData(0); let last = 0;
+    for(let i=0;i<len;i++){ last = (last + .02*(Math.random()*2-1))/1.02; d[i] = last*3.5; }   // brown noise: the low roar of the sea
+    noiseBuf = ac.createBuffer(1,ac.sampleRate,ac.sampleRate); const nd = noiseBuf.getChannelData(0); for(let i=0;i<nd.length;i++) nd[i] = Math.random()*2-1;
+    const filt = (type,f,q=.7) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+    const lfo = (f,depth,param,late=0) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.value = depth; o.connect(g).connect(param); o.start(ac.currentTime+late); };
+    const bed = (b,off,...chain) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; chain.reduce((a,n) => a.connect(n), s); s.start(0,off); };
+    // the sea: a slow swell, then the hiss of the wave running back over the sand a moment later
+    const swell = ac.createGain(); swell.gain.value = .12; lfo(.07,.075,swell.gain);
+    bed(buf,0,filt('lowpass',380),swell,master);
+    const wash = ac.createGain(); wash.gain.value = .01; lfo(.07,.009,wash.gain,3.5);
+    bed(noiseBuf,0,filt('bandpass',1500,.5),wash,master);
+    // a breeze off the water, on its own slower time
+    const breeze = ac.createGain(); breeze.gain.value = .03; lfo(.023,.022,breeze.gain); lfo(.09,.006,breeze.gain);
+    bed(buf,1.7,filt('bandpass',560,.6),breeze,master);
+    // the campfire: a low flutter under the crackles, louder as you get close
+    fireG = ac.createGain(); fireG.gain.value = 0; fireG.connect(master);
+    const roar = ac.createGain(); roar.gain.value = .18; bed(buf,2.9,filt('lowpass',220),roar,fireG);
+    // purr: a low rumble pulsing about 24 times a second; louder the happier he is
+    purrG = ac.createGain(); purrG.gain.value = 0;
+    const am = ac.createGain(); am.gain.value = .55; lfo(24,.45,am.gain);
+    bed(buf,0,filt('lowpass',320),am,purrG,master);
+    // the lullaby: harp and music box → a gentle compressor, with a soft room around them
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .3; comp.connect(master);
+    bus = ac.createGain(); bus.gain.value = .8; bus.connect(comp);
+    const verb = ac.createConvolver(), send = ac.createGain(); verb.buffer = room(2.8); send.gain.value = .5;
+    bus.connect(send).connect(verb).connect(filt('lowpass',4000)).connect(comp);
+    harpOut = filt('lowpass',2600); harpOut.connect(bus);
+    setInterval(ambience, 70); setInterval(tick, 60);
+  }catch(e){ ac = null; }
+}
+// the small sounds: fire crackles and the odd pop, dust under the needle while a record turns, crickets once it is dark
+function ambience(){
+  if(!soundOn || ac.state !== 'running') return;
+  const t = ac.currentTime;
+  if(Math.abs(fireNear-fireSet) > .04){ fireSet = fireNear; fireG.gain.setTargetAtTime(.2+fireNear*.8, t, .5); }
+  if(Math.random() < .32) crack(t+Math.random()*.07, .005+Math.random()*.012, .025+Math.random()*.05, 1500+Math.random()*3000, fireG);
+  if(Math.random() < .012) crack(t+Math.random()*.07, .03, .16, 900, fireG);
+  if(playing && Math.random() < .3) crack(t+Math.random()*.07, .003, .018, 6000, master);
+  const nk = ramp(.55,.9,tod);
+  if(nk > 0 && t > crickAt){ crickAt = t+.6+Math.random()*1.1; const f = 4200+Math.random()*600; for(let k=0;k<3;k++) chirp(t+k*.06, f, nk*.008); }
+}
+function crack(t,dur,vol,freq,out){
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.1;
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur); s.connect(f).connect(g).connect(out); s.start(t,Math.random()*.9); s.stop(t+dur+.02);
+}
+function chirp(t,f,vol){
+  const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.008); g.gain.exponentialRampToValueAtTime(.0001,t+.045); o.connect(g).connect(master); o.start(t); o.stop(t+.06);
+}
+/* simba's lullaby, played live: a harp, a music box and a soft pad, 58 beats a minute */
+const hz = n => 440*Math.pow(2,(n-69)/12);
+const hum = (t,s=.008) => t + Math.random()*s;   // a player never lands exactly on the grid
+const vel = v => v*(.82+Math.random()*.3);
+function room(sec){
+  const sr = ac.sampleRate, L = sr*sec|0, b = ac.createBuffer(2,L,sr);
+  for(let c=0;c<2;c++){ const d = b.getChannelData(c); for(let i=0;i<L;i++) d[i] = (Math.random()*2-1)*Math.pow(1-i/L,2.6)*Math.min(1,i/(sr*.008)); }
+  return b;
+}
+// the harp is modelled, not faked: a burst of noise travelling round a delay line one vibration long (Karplus–Strong).
+// Each note is rendered once and cached.
+const strCache = new Map();
+function harpBuf(f){
+  const key = Math.round(f*10); let r = strCache.get(key); if(r) return r;
+  const sr = ac.sampleRate, N = Math.max(2,Math.round(sr/f)), L = sr*3.2|0, buf = ac.createBuffer(1,L,sr), y = buf.getChannelData(0), d = new Float32Array(N);
+  let lp = 0; for(let i=0;i<N;i++){ lp += (Math.random()*2-1-lp)*.32; d[i] = lp; }   // a fingertip pluck: dark, soft
+  const P = Math.max(1,Math.round(N*.28)); for(let i=N-1;i>=P;i--) d[i] -= d[i-P];     // plucked a little way along the string
+  const loss = Math.pow(.001,1/(f*2.8));
+  for(let n=0,i=0;n<L;n++){ const j = i+1 === N ? 0 : i+1, v = d[i]; y[n] = v; d[i] = loss*(v*.5+d[j]*.5); i = j; }
+  let pk = 1e-6; for(let n=0;n<L;n++) pk = Math.max(pk,Math.abs(y[n]));
+  for(let n=0;n<L;n++) y[n] *= .9/pk*Math.min(1,(L-n)/4000);
+  r = {buf, rate:f*(N+.5)/sr}; strCache.set(key,r); return r;
+}
+function harp(f,t,vol){ const {buf,rate} = harpBuf(f), src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buf; src.playbackRate.value = rate; g.gain.value = vol; src.connect(g).connect(harpOut); src.start(t); src.stop(t+buf.duration/rate); }
+function partials(f,t,vol,list){
+  for(const [k,a,d] of list){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f*k;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*a,t+.003); g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g).connect(bus); o.start(t); o.stop(t+d+.02); }
+}
+function musicBox(f,t,vol){ partials(f,t,vol,[[1,1,2.4],[2,.2,.8],[5.4,.09,.25],[8.9,.04,.12]]); crack(t,.004,vol*.35,5000,bus); }
+function padChord(notes,t,dur,vol){
+  const lp = ac.createBiquadFilter(), g = ac.createGain(); lp.type = 'lowpass'; lp.frequency.value = 850; lp.connect(g).connect(bus);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+1.3); g.gain.setValueAtTime(vol,t+dur); g.gain.linearRampToValueAtTime(0,t+dur+1.8);
+  for(const n of notes) for(const d of [-7,7]){ const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(n); o.detune.value = d; o.connect(lp); o.start(t); o.stop(t+dur+1.9); }
+}
+// melodies are written as phrases of [midi note, length in 16ths, slide into it?], with rests (numbers) between
+function score(parts){
+  const ev = {}; let s = 0, prev = 0;
+  for(const p of parts){ if(typeof p === 'number'){ s += p; prev = 0; continue; }
+    for(const [n,d,m] of p){ (ev[s] ||= []).push({n, d, slide: m ? prev : 0}); prev = n; s += d; } }
+  return {ev, len:s};
+}
+const lull = score([[[76,4],[79,2],[76,2],[72,4]],[[72,4],[74,2],[76,2],[69,4]],[[77,4],[76,2],[74,2],[72,4]],[[74,6],[71,2],[67,4]],
+  [[76,4],[79,2],[81,2],[84,4]],[[81,4],[79,2],[76,2],[72,4]],[[77,2],[76,2],[74,4],[71,4]],[[74,4],[71,2],[74,2],[72,4]], 48]);
+function lullaby(s,t,sp){
+  const bar = (s/12|0)%4, m = s%12, ch = [[48,55,60,64],[45,52,57,60],[41,48,53,57],[43,50,55,59]][bar];
+  if(m%2 === 0) harp(hz([ch[0],ch[1],ch[2],ch[3],ch[2],ch[1]][m/2]),hum(t,.012),vel(.3));
+  if(m === 0) padChord(ch.map(n => n+12),t,sp*11,.02);
+  for(const {n} of lull.ev[s%lull.len] || []) musicBox(hz(n),hum(t,.006),vel(.12));
+}
+function tick(){
+  if(!playing || !soundOn || !tracks[track].here) return;
+  const sp = 60/58/4;
+  if(nextAt < ac.currentTime) nextAt = ac.currentTime+.05;
+  while(nextAt < ac.currentTime+.3){ lullaby(step,nextAt,sp); nextAt += sp; step++; }
+}
+
+// the record player: the platter turns; the lullaby plays here, the other records point at the song
+function syncRecords(){
+  const r = tracks[track];
+  $$('[data-track]').forEach(b => b.setAttribute('aria-pressed',String(playing && +b.dataset.track === track)));
+  $('#now').textContent = !playing ? 'the needle is up. pick a record' : r.here ? `now playing: ${r.name}` : `on the platter: ${r.name} · ${r.by}`;
+  $('#listen').hidden = !playing || !!r.here; if(!r.here){ $('#sp').href = songURL(r); $('#yt').href = songURL(r,true); }
+  $('#play').disabled = !playing;
+  recLabel?.color.set(r.c);
+}
+function playTrack(i){ track = i; playing = true; if(tracks[i].here){ step = 0; if(ac) nextAt = ac.currentTime+.08; if(!soundOn) setSound(true); } syncRecords(); }
+function stopTrack(){ playing = false; syncRecords(); }
+
+function mew(p=1){
+  if(!ac || !soundOn) return;
+  const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+  o.type = 'triangle'; f.type = 'bandpass'; f.frequency.value = 1200; f.Q.value = 1.5;
+  o.frequency.setValueAtTime(430*p,t); o.frequency.linearRampToValueAtTime(760*p,t+.13); o.frequency.linearRampToValueAtTime(520*p,t+.5);
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.5,t+.05); g.gain.exponentialRampToValueAtTime(.001,t+.6);
+  o.connect(f).connect(g).connect(master); o.start(t); o.stop(t+.65);
+}
+function setSound(on){
+  soundOn = on && !!ac; $('#sound').setAttribute('aria-pressed', String(soundOn));
+  if(ac){ if(soundOn && ac.state === 'suspended') ac.resume().catch(()=>{}); master.gain.setTargetAtTime(soundOn?.6:0, ac.currentTime, .4); }
+}
+
+/* ---------- views ---------- */
+let opener = null, hopT = 1;
+function openView(id){
+  const s = spots.find(s => s.id === id); if(!s || view === id) return;
+  if(view) hideView();
+  view = id; opener = document.activeElement; document.body.classList.add('viewing'); $('#tip').hidden = true;
+  if(location.hash.slice(1) !== id) location.hash = id;
+  if(id === 'simba'){ mew(); hopT = 0; joy = Math.max(joy,.3); }
+  if(id === 'guest-book') gbStart();
+  const show = () => {
+    if(view !== id) return;
+    const el = $('#v-'+id); el.hidden = false; requestAnimationFrame(() => el.classList.add('in'));
+    $('#back').hidden = false; el.querySelector('[data-focus]')?.focus({preventScroll:true});
+    if(id === 'resume') printSlip();
+  };
+  let cam = s.cam, look = s.look;
+  if(id === 'simba') ({cam,look} = beside(V(S.x+1.75,1.85,S.z+1.0), V(-.35,.25,1.7)));
+  if(id === 'music') ({cam,look} = beside(s.P.clone().add(V(0,-.1,0)), V(-1.65,1.3,2.35)));
+  if(gl) flyTo(cam,look,1.4,show); else show();
+}
+// a close-up on P from offset off, leaving room for a card to its right (or below it on tall screens)
+function beside(P,off){
+  const tall = camera.aspect < .9, cam = P.clone().addScaledVector(off, tall ? 1.15 : 1);
+  if(tall) return {cam:cam.add(V(0,.15,0)), look:P.clone().add(V(0,-.45,0))};
+  const right = V(0,0,0).crossVectors(V(0,0,0).subVectors(P,cam).normalize(), V(0,1,0)).normalize();
+  return {cam, look:P.clone().addScaledVector(right,.55).add(V(0,-.05,0))};
+}
+function hideView(){
+  const el = $('#v-'+view); el.classList.remove('in'); el.hidden = true; $('#recipe').hidden = true;
+}
+function closeView(){
+  if(!view) return;
+  hideView(); view = null; $('#back').hidden = true; document.body.classList.remove('viewing');
+  if(location.hash) location.hash = '';
+  if(gl) goStop(cur);
+  if(opener && opener.isConnected && !opener.hidden) opener.focus({preventScroll:true});
+}
+function printSlip(){ const s = $('#slip'); s.classList.remove('go'); void s.offsetWidth; s.classList.add('go'); }
+function goStop(i){
+  cur = clamp(i,0,stops.length-1);
+  $('#stop-name').textContent = stops[cur].name;
+  $$('#dots button').forEach((d,k) => { d.classList.toggle('on',k===cur); d.setAttribute('aria-current', k===cur ? 'step' : 'false'); });
+  $('#prev').disabled = cur === 0; $('#next').disabled = cur === stops.length-1;
+  if(gl) flyTo(stops[cur].pos,stops[cur].look,1.9);
+}
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+function hearts(x,y,n=6){
+  for(let i=0;i<n;i++){
+    const h = document.createElement('span'); h.className = 'heart'; h.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><use href="#i-heart"/></svg>';
+    h.style.left = (x-13+(Math.random()-.5)*30)+'px'; h.style.top = (y-13)+'px'; h.style.setProperty('--dx',((Math.random()-.5)*80)+'px'); h.style.animationDelay = (i*.07)+'s';
+    document.body.appendChild(h); setTimeout(() => h.remove(), 1500);
+  }
+}
+async function copyMail(){
+  try{ await navigator.clipboard.writeText('asmaimran2003@gmail.com'); toast('email copied: asmaimran2003@gmail.com'); }
+  catch(e){ toast('copy blocked here. it is asmaimran2003@gmail.com'); }
+}
+
+/* ---------- the guest book: notes and replies kept in the page's shared store ---------- */
+// Everyone who can open the page reads the book; the platform lets only the owner and people she invites write in it.
+const GB = {db:null, can:null, owner:false, started:false, els:new Map(), rep:new Map()};
+const gbSay = s => $('#gb-status').textContent = s;
+const when = ms => new Date(ms).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const clean = (v,n) => v.replace(/[ \t]+\n/g,'\n').trim().slice(0,n);
+function gbReadOnly(){ GB.can = false; $('#gb-form').hidden = true; $('#gb-ro').hidden = false; $$('.gb-rbtn,.gb-rform').forEach(e => e.hidden = true); }
+function gbFill(el,d){ el.querySelector('b').textContent = String(d.name || 'a visitor').slice(0,40); el.querySelector('time').textContent = +d.at ? when(+d.at) : ''; el.querySelector('.gb-text').textContent = String(d.text || '').slice(0,500); }
+function gbItem(kind,id){
+  const li = document.createElement('li'); li.className = 'gb-'+kind; li.dataset.id = id;
+  const del = GB.owner ? '<button type="button" class="chip gb-del">remove</button>' : '';
+  li.innerHTML = kind === 'entry'
+    ? `<p class="gb-meta"><b></b><time></time></p><p class="gb-text"></p><ul class="gb-replies"></ul><div class="gb-acts"><button type="button" class="chip gb-rbtn"${GB.can === false ? ' hidden' : ''}>reply</button>${del}</div><form class="gb-rform" hidden><input maxlength="40" placeholder="your name" aria-label="your name" autocomplete="name"><textarea rows="2" maxlength="300" required placeholder="your reply" aria-label="your reply"></textarea><button type="submit" class="btn">send reply</button></form>`
+    : `<p class="gb-meta"><b></b><time></time>${del}</p><p class="gb-text"></p>`;
+  return li;
+}
+async function gbStart(){
+  if(GB.started) return; GB.started = true;
+  const slow = setTimeout(() => gbSay('the book is taking a while to open. check your connection.'), 10000);
+  const cl = self.claude, [db, user] = await Promise.all([cl?.use?.('db'), cl?.use?.('user')]).catch(() => [null,null]);
+  if(!db){   // on claude.ai: signed out. anywhere else (the github copy): there is no store to keep notes in
+    clearTimeout(slow); gbSay(cl ? 'the guest book opens for visitors signed in to claude.ai.' : '');
+    if(!cl){ $('#gb-ro-text').textContent = "this copy of the site can't keep notes yet."; $('#gb-ro').hidden = false; }
+    return;
+  }
+  GB.db = db; GB.owner = (await user?.isOwner()) ?? false;
+  if(await user?.can('data.write') === false) gbReadOnly(); else $('#gb-form').hidden = false;
+  db.collection('guestbook').orderBy('at','desc').limit(300).onSnapshot(s => {
+    for(const ch of s.docChanges()){
+      const id = ch.doc.id; let li = GB.els.get(id);
+      if(ch.type === 'removed'){ li?.remove(); GB.els.delete(id); continue; }
+      if(!li){
+        li = gbItem('entry',id); GB.els.set(id,li);
+        for(const r of GB.rep.values()) if(r.to === id) li.querySelector('.gb-replies').append(r.li);
+        $('#gb-list').insertBefore(li, $('#gb-list').children[ch.newIndex] || null);
+      }
+      gbFill(li, ch.doc.data());
+    }
+    if(!s.metadata.fromCache) clearTimeout(slow);
+    gbSay(s.size ? `${s.size} ${s.size === 1 ? 'note' : 'notes'} so far` : s.metadata.fromCache ? 'opening the book…' : GB.can === false ? 'no notes yet.' : 'the book is empty. be the first to sign it.');
+  }, () => { clearTimeout(slow); gbSay('the guest book could not be opened right now.'); });
+  db.collection('replies').orderBy('at','asc').limit(1000).onSnapshot(s => {
+    for(const ch of s.docChanges()){
+      const id = ch.doc.id, d = ch.doc.data(); let r = GB.rep.get(id);
+      if(ch.type === 'removed'){ r?.li.remove(); GB.rep.delete(id); continue; }
+      if(!r){ r = {li:gbItem('reply',id), to:String(d.to)}; GB.rep.set(id,r); GB.els.get(r.to)?.querySelector('.gb-replies').append(r.li); }
+      gbFill(r.li, d);
+    }
+  }, () => {});
+}
+async function gbAdd(col,data,btn,again){
+  btn.disabled = true;
+  try{ await GB.db.collection(col).add(data); return true; }
+  catch(e){
+    if(e?.code === 'unavailable' && !again){ await wait(700+Math.random()*900); return gbAdd(col,data,btn,true); }
+    if(e?.code === 'invalid_argument') gbReadOnly();
+    else toast(e?.code === 'quota_exceeded' ? 'the guest book is full for now' : 'that note did not save. try again in a moment');
+    return false;
+  } finally { btn.disabled = false; }
+}
+$('#gb-form').addEventListener('submit', async e => {
+  e.preventDefault(); const text = clean($('#gb-text').value,400); if(!text || !GB.db) return;
+  if(await gbAdd('guestbook',{name:clean($('#gb-name').value,40), text, at:Date.now()}, $('#gb-send'))){ $('#gb-text').value = ''; toast('signed. thank you!'); }
+});
+$('#gb-list').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, li = f.closest('.gb-entry'), [n,t] = f.querySelectorAll('input,textarea'), text = clean(t.value,300);
+  if(!text || !GB.db) return;
+  if(await gbAdd('replies',{to:li.dataset.id, name:clean(n.value,40), text, at:Date.now()}, f.querySelector('button'))){ t.value = ''; f.hidden = true; }
+});
+$('#gb-list').addEventListener('click', async e => {
+  const li = e.target.closest('li'); if(!li) return;
+  if(e.target.closest('.gb-rbtn')){ const f = li.querySelector('.gb-rform'), n = f.querySelector('input'); f.hidden = !f.hidden; if(!f.hidden){ if(!n.value) n.value = $('#gb-name').value; f.querySelector('textarea').focus(); } }
+  const del = e.target.closest('.gb-del');
+  if(del && GB.owner){
+    if(!del.dataset.sure){ del.dataset.sure = 1; del.textContent = 'sure? remove'; return; }
+    const entry = li.classList.contains('gb-entry');
+    try{ await GB.db.doc((entry ? 'guestbook/' : 'replies/')+li.dataset.id).delete(); if(entry) for(const [rid,r] of GB.rep) if(r.to === li.dataset.id) await GB.db.doc('replies/'+rid).delete(); }
+    catch(err){ toast('could not remove that one'); }
+  }
+});
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'); if(go){ openView(go.dataset.go); return; }
+  const st = e.target.closest('[data-stop]'); if(st){ goStop(+st.dataset.stop); return; }
+  const tr = e.target.closest('[data-track]'); if(tr){ playTrack(+tr.dataset.track); return; }
+  const di = e.target.closest('[data-dish]');
+  if(di){
+    const d = dishes[+di.dataset.dish];
+    $('#r-name').textContent = d.name; $('#r-kind').textContent = d.kind; $('#r-blurb').textContent = d.blurb; $('#r-year').textContent = d.year;
+    $('#r-steps').innerHTML = d.steps.map(s => `<li>${s}</li>`).join(''); $('#r-stack').innerHTML = d.stack.map(s => `<li>${s}</li>`).join('');
+    $('#recipe').hidden = false; $('#recipe').scrollTop = 0; $('#r-name').focus({preventScroll:true}); $('#recipe').dataset.from = di.dataset.dish;
+    return;
+  }
+  if(e.target.classList.contains('view') || e.target.id === 'recipe'){ if(e.target.id === 'recipe') closeRecipe(); else closeView(); }
+});
+function closeRecipe(){ $('#recipe').hidden = true; $(`[data-dish="${$('#recipe').dataset.from}"]`)?.focus({preventScroll:true}); }
+$('#r-back').addEventListener('click', closeRecipe);
+$('#back').addEventListener('click', closeView);
+$('#prev').addEventListener('click', () => goStop(cur-1));
+$('#next').addEventListener('click', () => goStop(cur+1));
+$('#brand').addEventListener('click', () => { closeView(); goStop(HOME); });
+$('#again').addEventListener('click', printSlip);
+$('#play').addEventListener('click', stopTrack);
+$('#copy-mail').addEventListener('click', copyMail);
+$('#copy-mail2').addEventListener('click', copyMail);
+$('#sound').addEventListener('click', () => setSound(!soundOn));
+$('#time').addEventListener('click', () => { dayClock = night ? 0 : DAY; });   // skip ahead to night, or start the sunset again
+$('#hint-btn').addEventListener('click', () => { $('#hint').classList.remove('off'); labelEls.forEach(l => { l.classList.remove('pop'); void l.offsetWidth; l.classList.add('pop'); }); setTimeout(() => $('#hint').classList.add('off'), 5000); });
+let pets = 0; try{ pets = +localStorage.getItem('simba-pets') || 0; }catch(e){}
+const showPets = () => $('#pets').textContent = pets ? `petted ${pets} ${pets===1?'time':'times'} on this device` : 'he is waiting';
+showPets();
+$('#pet').addEventListener('click', e => { joy = 1; addPet(); mew(); hopT = 0; const r = e.currentTarget.getBoundingClientRect(); hearts(r.left+r.width/2, r.top); });
+const mailGo = $('#mail-go');
+const updateMail = () => { const n = $('#c-name').value.trim(), m = $('#c-msg').value.trim(); mailGo.href = `mailto:asmaimran2003@gmail.com?subject=${encodeURIComponent('a message in a bottle'+(n?' from '+n:''))}&body=${encodeURIComponent(m+(n?'\n\n— '+n:''))}`; };
+$('#mail-form').addEventListener('input', updateMail);
+$('#mail-form').addEventListener('submit', e => { e.preventDefault(); updateMail(); });
+addEventListener('keydown', e => {
+  if(!entered) return;
+  if(e.key === 'Escape'){ if(!$('#recipe').hidden) closeRecipe(); else closeView(); return; }
+  if(view || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if(e.key === 'ArrowLeft') goStop(cur-1);
+  if(e.key === 'ArrowRight') goStop(cur+1);
+});
+addEventListener('hashchange', () => { if(!entered) return; const h = location.hash.slice(1); if(spots.some(s => s.id === h)) openView(h); else if(view) closeView(); });
+
+canvas.addEventListener('pointerdown', e => {
+  ptr = {x:e.clientX, y:e.clientY, down:true, sx:e.clientX, sy:e.clientY, moved:false};
+  const u = entered && !tw ? hitAt(e.clientX,e.clientY) : null; ptr.simba = !!(u && u.spot);   // pressing on simba pets him instead of turning the view
+  lastPet = null; canvas.setPointerCapture(e.pointerId); hoverDirty = true;
+});
+canvas.addEventListener('pointermove', e => {
+  lookX = e.clientX/innerWidth*2-1;
+  if(ptr && ptr.down){
+    const dx = e.clientX-ptr.x, dy = e.clientY-ptr.y;
+    if(Math.hypot(e.clientX-ptr.sx, e.clientY-ptr.sy) > 6){ ptr.moved = true; if(!ptr.simba) canvas.classList.add('drag'); $('#hint').classList.add('off'); }
+    if(ptr.moved && !ptr.simba && !view){ yawT = clamp(yawT+dx*.004,-.7,.7); pitchT = clamp(pitchT+dy*.003,-.3,.3); }
+    ptr.x = e.clientX; ptr.y = e.clientY;
+  } else { ptr = {x:e.clientX, y:e.clientY, down:false}; }
+  hoverDirty = true;
+});
+canvas.addEventListener('pointerup', e => {
+  canvas.classList.remove('drag');
+  if(ptr && ptr.down && !ptr.moved && entered && !tw){
+    const u = hitAt(e.clientX,e.clientY);
+    if(u && u.spot){ if(view === 'simba' || u.spot === 'tail') stroke(u.spot,60,e.clientX,e.clientY); else if(!view) openView('simba'); }
+    else if(u && u.cat && !view){ mew(1.35); hearts(e.clientX,e.clientY,3); F.wait = Math.max(F.wait,3.5); F.face = true; }
+    else if(u && u.go && !view) openView(u.go);
+  }
+  ptr = e.pointerType === 'mouse' ? {x:e.clientX, y:e.clientY, down:false} : null; lastPet = null; hoverDirty = true;
+});
+canvas.addEventListener('pointerleave', () => { if(ptr && !ptr.down){ ptr = null; hoverDirty = true; } });
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock(); let time = 0, blinkAt = 2, blink = false;
+function loop(){
+  const raw = Math.min(clock.getDelta(),.25), dt = Math.min(raw,.05); time += calm ? 0 : dt; const t = time;
+  if(tw){
+    tw.t += raw; const k = ease(Math.min(tw.t/tw.dur,1));
+    camPos.lerpVectors(tw.p0,tw.p1,k); camLook.lerpVectors(tw.l0,tw.l1,k); camPos.y += Math.sin(k*Math.PI)*tw.arc;
+    if(k >= 1){ const d = tw.done; tw = null; $('#labels').classList.remove('moving'); hoverDirty = true; d && d(); }
+  }
+  if(entered) dayClock = Math.min(DAY, dayClock+raw);
+  const dayT = dayClock/DAY;
+  if(Math.abs(dayT-tod) > .0005){ tod += (dayT-tod)*Math.min(1,raw*1.2); applyTod(tod); }
+  if((dayT > .9) !== night){ night = dayT > .9; $('#time').setAttribute('aria-pressed',String(night)); $('#time').setAttribute('aria-label', night ? 'Back to sunset' : 'Skip to night'); }
+  const fp = flagGeo.attributes.position.array;
+  for(let i=0;i<fp.length;i+=3){ const X = flagBase[i], Y = flagBase[i+1], a = X/FW; fp[i+2] = (Math.sin(X*5.5-t*3.4)*.055 + Math.sin(Y*6+t*2.3)*.012)*a; fp[i+1] = Y - a*a*.035; }
+  flagGeo.attributes.position.needsUpdate = true; flagGeo.computeVertexNormals();
+  const spin = playing ? 1 : 0; recSpin += (spin-recSpin)*.04; record.rotation.y -= raw*recSpin*3.5; arm.rotation.y += (-.6*spin-arm.rotation.y)*.05;
+  fluffStep(calm ? 0 : dt, t);
+
+  const p = seaGeo.attributes.position.array;
+  for(let i=0;i<p.length;i+=3) p[i+1] = seaBase[i+1] + wave(seaBase[i],seaBase[i+2],t)*seaDamp[i/3];
+  seaGeo.attributes.position.needsUpdate = true;
+  foam.position.x = -7.4 + Math.sin(t*.9)*.35; foam.material.opacity = .3 + Math.sin(t*.9+1)*.12;
+
+  surya.material.rotation = t*.03;
+  spit.rotation.y = t*.5; heatMat.color.setScalar(.86+Math.sin(t*2.3)*.09+Math.sin(t*5.1)*.05);
+  A.fire.forEach((f,i) => { f.scale.set(1+Math.sin(t*7+i)*.08, .78+Math.sin(t*9.3+i*2.1)*.2+Math.sin(t*15.7+i)*.1, 1); f.rotation.z = Math.sin(t*3.1+i*1.7)*.12; });
+  fireLight.intensity = lerp(1.1,3.4,ramp(.15,.9,tod)) * (.84+Math.sin(t*11)*.07+Math.sin(t*17.3)*.09);
+  fireNear = clamp(1-camera.position.distanceTo(FIRE)/14,0,1);
+  stars.material.uniforms.uT.value = t;
+  for(const l of A.lotus){ l.z += dt*.25; if(l.z > 32) l.z = -32; l.g.position.set(l.x, -.15+wave(l.x,l.z,t)+.02, l.z); l.g.rotation.y = t*.1+l.ph; }
+  A.flames.forEach((f,i) => f.scale.set(1, .85+Math.sin(t*13+i*2.1)*.15+Math.sin(t*7.3+i)*.08, 1));
+  dhow.position.y = wave(-34,-50,t)*.8 - .05; dhow.rotation.z = Math.sin(t*.8)*.04;
+  bottleGlint.material.opacity = .45+Math.sin(t*2.4)*.4;
+  for(const kt of A.kites){
+    const kp = V(kt.b.x+Math.sin(t*.5+kt.ph)*1.6, kt.b.y+Math.sin(t*.8+kt.ph)*.7, kt.b.z+Math.cos(t*.4+kt.ph)*.8);
+    kt.k.position.copy(kp); kt.k.rotation.set(-.15, .9, Math.sin(t*1.1+kt.ph)*.22);
+    const tp = kt.tail.geometry.attributes.position; for(let i=0;i<tp.count;i++) tp.setXYZ(i, kp.x+Math.sin(t*2+i*.7)*.25*i/9, kp.y-1-i*.28, kp.z);
+    tp.needsUpdate = true;
+    const sp = kt.str.geometry.attributes.position; sp.setXYZ(0,kp.x,kp.y-.9,kp.z); sp.setXYZ(1,-5.2,.15,-.6); sp.needsUpdate = true;
+  }
+  for(const b of A.birds){ const a = t*.18+b.ph; b.g.position.set(b.c.x+Math.cos(a)*b.R, b.c.y+Math.sin(a*2)*1.5, b.c.z+Math.sin(a)*b.R); b.g.rotation.y = -a; const f = Math.sin(t*6+b.ph*3)*.5; b.l.rotation.z = f; b.r.rotation.z = f; }
+  for(const c of A.clouds){ c.position.x += dt*.6; if(c.position.x > 320) c.position.x = -320; }
+  if(fairy){ const k = lerp(.85,1.1,tod); fairyBase.forEach((c,i) => { tmpC.copy(c).multiplyScalar(k*(.6+.4*Math.sin(t*2.2+i*1.7))); fairy.setColorAt(i,tmpC); }); fairy.instanceColor.needsUpdate = true; }
+
+  // simba: tail, blink, glance, hop
+  joy = Math.max(0, joy-raw*.22); grump = Math.max(0, grump-raw*1.4);
+  A.tail.forEach((s,i) => { s.rotation.y = (i===0?.95:.32) + Math.sin(t*(1.7+grump*9)+i*.6)*(.16+grump*.2); s.rotation.x = i===0 ? .2+joy*.9 : -.05-joy*.08; });
+  if(t > blinkAt){ blink = true; if(t > blinkAt+.13){ blink = false; blinkAt = t+2.5+Math.random()*3; } }
+  A.eyes.forEach(e => e.scale.y = blink ? .12 : 1-joy*.78);   // happy squint while being petted
+  const fdx = F.x-simba.position.x, fdz = F.z-simba.position.z, watch = F.wait <= 0 && !view && joy < .1 && fdx*fdx+fdz*fdz < 49;   // he pretends not to notice her, but his head follows
+  simbaHead.rotation.y += ((watch ? clamp(Math.atan2(fdx,fdz)+.3,-1.1,1.1) : lookX*(view==='simba'?.3:.45)+.3)-simbaHead.rotation.y)*.05;
+  simbaHead.rotation.z = Math.sin(t*.7)*.05 + joy*.2;
+  simbaHead.rotation.x = -joy*.12;
+  if(purrG && Math.abs(joy-purrLevel) > .02){ purrLevel = joy; purrG.gain.setTargetAtTime(joy*.9, ac.currentTime, .1); }
+  if(hopT < 1){ hopT = Math.min(1,hopT+dt*2.2); simba.position.y = 1.35 + Math.sin(hopT*Math.PI)*.22; }
+
+  applyCam(t);
+  sky.position.copy(camera.position);
+  renderer.render(scene,camera);
+  placeLabels();
+  if(hoverDirty){ hoverDirty = false; hover(); }
+  requestAnimationFrame(loop);
+}
+const tmpC = new THREE.Color();
+
+/* ---------- boot ---------- */
+async function boot(){
+  window.__ready = true;
+  if(!gl){
+    clearInterval(lineTimer); setPct(1);
+    $('#load-text').textContent = '3D isn\'t available in this browser, so here is the simple version.';
+    $('#enter').disabled = false;
+    $('#enter').addEventListener('click', () => { audioInit(); $('#loading').classList.add('gone'); $('#quick').hidden = false; canvas.hidden = true; entered = true; });
+    return;
+  }
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+  resize(); addEventListener('resize', resize);
+  await Promise.race([Promise.all(['92px "Yatra One"','700 26px Nunito','500 22px "DM Mono"','40px Kalam'].map(f => document.fonts.load(f))), wait(3000)]).catch(()=>{});
+  const steps = [buildSky,buildSea,buildGround,buildCity,buildStand,buildSimba,buildDecor,buildExtras,buildCamp,buildLife];
+  for(let i=0;i<steps.length;i++){ steps[i](); setPct((i+1)/steps.length*.95); await frame(); }
+  soften(scene); applyTod(0); renderer.compile(scene,camera); loop(); setPct(1);
+  clearInterval(lineTimer); $('#load-text').textContent = 'the stand is open.';
+  const en = $('#enter'); en.disabled = false; en.focus({preventScroll:true});
+  en.addEventListener('click', () => {
+    audioInit(); setSound(true); playTrack(0);
+    $('#loading').classList.add('gone'); $('#hud').hidden = false; entered = true;
+    const h = location.hash.slice(1);
+    if(spots.some(s => s.id === h)){ cur = {'say-hi':0, 'guest-book':1, music:3}[h] ?? HOME; goStop(cur); openView(h); }
+    else goStop(HOME);
+    setTimeout(() => $('#hint').classList.add('off'), 9000);
+  }, {once:true});
+}
+boot();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
