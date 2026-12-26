@@ -4,10 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Asma Imran portfolio</title>
-<meta name="claude:search" content="An interactive 3D portfolio on a Sharjah beach promenade at sunset: a small shawarma cafeteria with a turning spit, marigold garlands, mandalas and an orange cat called Simba, and beside it a Bedouin-style camp with a red and black Sadu rug, floor cushions, tea, a campfire with marshmallows and a guest book where visitors leave notes and replies. The sunset turns to a starry night. Visitors drag to look around, pet the cat, hear a harp lullaby or pick records that open on Spotify or YouTube, and open an about note, a project menu and a receipt resume. It resembles a cozy low-poly game world.">
+<meta name="claude:search" content="An interactive 3D portfolio on a Sharjah beach promenade at sunset: a small shawarma cafeteria with a turning spit, marigold garlands, mandalas and an orange cat called Simba, and beside it a Bedouin-style camp with a red and black Sadu rug, floor cushions, tea, a campfire with marshmallows and a guest book where visitors leave notes and replies. The sunset turns to a starry night. Visitors drag to look around, pet the cat, hear a harp lullaby or pick records that open on Spotify or YouTube, and open a project menu and a receipt resume. It resembles a cozy low-poly game world.">
 <meta name="description" content="Asma Imran: computer science at NUST, frontend and AI interfaces. A sunset walk along Al Heera Beach, Sharjah, to a shawarma stand run by Simba the cat.">
 <meta name="theme-color" content="#2a1712">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e2507f' d='M12 3c2.4 3.2 2.4 8.6 0 13-2.4-4.4-2.4-9.8 0-13zM12 16c-3.4-.6-6.4-3.6-6.8-8 3.4.8 6 3.6 6.8 8zm0 0c3.4-.6 6.4-3.6 6.8-8-3.4.8-6 3.6-6.8 8zM12 17.5c-4 .4-8-1.4-9.5-4.6 3.4-.6 6.8.8 9.5 4.6zm0 0c4 .4 8-1.4 9.5-4.6-3.4-.6-6.8.8-9.5 4.6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- the import map must come before anything that loads a module, the preloads included -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Nunito:wght@400;600;700;800&family=Kalam:wght@400;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -110,15 +116,6 @@ body:not(.entered) .scene{filter:blur(10px) saturate(.85) brightness(1.08)}
 .chip{min-height:34px;border-radius:999px;border:2px solid var(--rani);background:transparent;color:var(--rani);font-weight:800;font-size:14px;padding:4px 12px}
 
 /* about: the note */
-.note{--r:-1.5deg;width:min(600px,100%);padding:34px 36px 26px 60px;background:repeating-linear-gradient(0deg,transparent 0 33px,rgba(23,112,122,.17) 33px 34px) 0 32px/100% 100% no-repeat,var(--paper);font:400 clamp(18px,2.2vw,21px)/34px var(--hand)}
-.note::before{content:"";position:absolute;left:42px;top:0;bottom:0;width:2px;background:rgba(226,80,127,.35)}
-.note::after{content:"";position:absolute;right:-46px;bottom:-46px;width:150px;height:150px;background:var(--mandala) center/contain no-repeat;opacity:.95;pointer-events:none}
-.note h2{font:700 clamp(23px,3vw,28px)/34px var(--hand);margin:0 0 10px}
-.note p{margin:0 0 14px}
-.chai{position:absolute;right:-24px;top:-30px;width:112px;height:112px;border-radius:50%;border:7px solid rgba(160,90,40,.26);box-shadow:inset 0 0 0 3px rgba(160,90,40,.1);pointer-events:none}
-.note footer{display:flex;align-items:center;gap:12px;margin-top:4px}
-.sig{font:700 27px/1 var(--hand)}
-.note footer svg{width:54px;height:54px}
 
 /* projects: the menu board */
 .board{--r:0deg;position:relative;overflow:hidden;width:min(980px,100%);background:#0f3a3e;color:var(--text);border:3px solid var(--gold);border-radius:28px;padding:clamp(22px,4vw,40px);box-shadow:0 30px 70px rgba(10,20,20,.5)}
@@ -254,7 +251,6 @@ body:not(.entered) .scene{filter:blur(10px) saturate(.85) brightness(1.08)}
   .label svg{width:16px;height:16px}
   .hint{top:calc(78px + env(safe-area-inset-top,0px));font-size:13px}
   #stop-name{min-width:120px;font-size:16px}
-  .note{padding:28px 22px 22px 40px}.note::before{left:26px}
   .id-body{grid-template-columns:1fr}
   .letter h2,.letter>p{margin-right:0}.stamp{display:none}
 }
@@ -335,7 +331,6 @@ body:not(.entered) .scene{filter:blur(10px) saturate(.85) brightness(1.08)}
 <button type="button" id="back" class="back" hidden>← back to the stand</button>
 
 <nav id="quick" class="quick" aria-label="Sections" hidden>
-  <button type="button" data-go="about">about me</button>
   <button type="button" data-go="projects">projects</button>
   <button type="button" data-go="resume">resume</button>
   <button type="button" data-go="simba">simba</button>
@@ -343,18 +338,6 @@ body:not(.entered) .scene{filter:blur(10px) saturate(.85) brightness(1.08)}
   <button type="button" data-go="music">music</button>
   <button type="button" data-go="guest-book">guest book</button>
 </nav>
-
-<!-- about: a note left on the counter -->
-<div class="view" id="v-about" role="dialog" aria-label="About me" hidden>
-  <article class="note paper">
-    <div class="chai" aria-hidden="true"></div>
-    <h2 tabindex="-1" data-focus>hello!! welcome to my little corner of the beach.</h2>
-    <p>i'm asma, a computer science student at NUST in islamabad. i grew up in sharjah, between the sea and the towers on al heera beach, where the best evenings ended with a shawarma while the sun went down over the water.</p>
-    <p>i build interfaces for things that matter: hospital queues, clinician dashboards, tools for research labs. i care about soft motion, clear words and screens that feel kind to use.</p>
-    <p>i love mandalas, lotuses and tigers, which explains the decor. the stand is run by simba, my orange cat. he is a small tiger, and he will tell you so.</p>
-    <footer><span class="sig">— asma</span><span data-simba></span></footer>
-  </article>
-</div>
 
 <!-- projects: the menu board -->
 <div class="view" id="v-projects" role="dialog" aria-label="Projects" hidden>
@@ -494,7 +477,6 @@ body:not(.entered) .scene{filter:blur(10px) saturate(.85) brightness(1.08)}
 // if the 3D module never arrives (blocked CDN, very old browser), say so instead of spinning forever
 setTimeout(function(){ if(!window.__ready){ var t=document.getElementById('load-text'); if(t) t.textContent='the beach is taking a while to load. check your connection and refresh.'; } },20000);
 </script>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -547,7 +529,6 @@ const dishes = [
 ];
 
 const spots = [
-  {id:'about',    text:'about me', at:V(S.x-1.85,1.75,S.z+1.0), cam:V(S.x-1.4,2.4,S.z+2.6), look:V(S.x-1.6,1.3,S.z+.95), range:28},
   {id:'projects', text:'projects', at:V(S.x+.2,3.25,S.z-1.8),  cam:V(S.x+.2,2.3,S.z+2.0),   look:V(S.x+.2,2.45,S.z-1.8), range:28},
   {id:'resume',   text:'resume',   at:V(S.x-.2,1.75,S.z+.95),   cam:V(S.x-.1,2.3,S.z+2.6),   look:V(S.x-.2,1.4,S.z+.9),  range:28},
   {id:'simba',    text:'simba',    at:V(S.x+1.75,2.5,S.z+1.0),cam:V(S.x+2.0,2.1,S.z+2.8),  look:V(S.x+1.75,1.8,S.z+1.0),range:28},
@@ -679,6 +660,7 @@ const setPct = p => { window.__bloom = p; $('#load-pct').textContent = Math.roun
 /* ---------- renderer ---------- */
 const canvas = $('#scene');
 let renderer = null;
+const phone = matchMedia('(pointer: coarse)').matches;   // touch screens: fewer pixels, a smaller shadow map, a louder mix
 try { renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'}); } catch(e) { renderer = null; }
 const gl = !!renderer;
 
@@ -733,7 +715,7 @@ const SOFT = {rani:'#c9607a', peacock:'#2f7a78', marigold:'#e3a44a', saffron:'#e
 const hemi = new THREE.HemisphereLight('#ffd9b5','#8a5a44',1.2); scene.add(hemi);
 const key = new THREE.DirectionalLight('#ffb36e',2.6);
 key.position.set(S.x-9,11,S.z+10); key.target.position.copy(S); scene.add(key,key.target);
-key.castShadow = true; key.shadow.mapSize.set(2048,2048); key.shadow.bias=-.0004; key.shadow.normalBias=.02; key.shadow.radius=2.5;
+key.castShadow = true; key.shadow.mapSize.setScalar(phone ? 1024 : 2048); key.shadow.bias=-.0004; key.shadow.normalBias=.02; key.shadow.radius=2.5;
 Object.assign(key.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:40}); key.shadow.camera.updateProjectionMatrix();
 const rim = new THREE.DirectionalLight('#ff9a5c',1.1); rim.position.copy(SUN).normalize().multiplyScalar(50); scene.add(rim);
 const warm = [];  // shop lights, brighter at night
@@ -1041,14 +1023,14 @@ function buildStand(){
   for(const [x,z] of [[-.22,.08],[-.15,.18]]) mk(new THREE.CylinderGeometry(.032,.024,.045,12), M(CREAM), x,.022,z, dallah);
   tag(dallah,'a dallah of arabic coffee');
 
-  // the note (about), the receipt printer (resume)
+  // a note on the counter, the receipt printer (resume)
   const noteTex = tex(cv(256,180,(x,w,h) => { x.fillStyle=CREAM; x.fillRect(0,0,w,h); x.strokeStyle='rgba(23,112,122,.35)'; x.lineWidth=2; for(let y=30;y<h;y+=26){ x.beginPath(); x.moveTo(0,y); x.lineTo(w,y); x.stroke(); } x.strokeStyle=INK; x.lineWidth=3; for(let y=26;y<h-20;y+=26){ x.beginPath(); x.moveTo(24,y); for(let i=24;i<w-30-rnd()*60;i+=8) x.lineTo(i,y-3+Math.sin(i*.4)*4); x.stroke(); } }));
   const note = mk(new THREE.PlaneGeometry(.52,.37), new THREE.MeshLambertMaterial({map:noteTex}), -1.6,1.357,1.0, st);
-  note.rotation.set(-Math.PI/2,0,.25); tag(note,'a note for you','about');
+  note.rotation.set(-Math.PI/2,0,.25); tag(note,'a note: back in five minutes. simba is in charge');
   const chai = new THREE.Group(); chai.position.set(-1.2,1.35,.8); st.add(chai);
   mk(new THREE.CylinderGeometry(.065,.05,.15,14), M('#c8813f',{roughness:.2,transparent:true,opacity:.9}), 0,.075,0, chai);
   mk(new THREE.CylinderGeometry(.06,.06,.01,14), M('#f0d9b8'), 0,.145,0, chai);
-  tag(chai,'karak chai, too hot to drink yet','about');
+  tag(chai,'karak chai, too hot to drink yet');
 
   const printer = new THREE.Group(); printer.position.set(-.2,1.35,.95); st.add(printer);
   mk(rb(.52,.26,.42,.06), M('#3e302c',{roughness:.5}), 0,.13,0, printer);
@@ -1543,7 +1525,7 @@ function applyCam(t){
 }
 function resize(){
   const w = innerWidth, h = innerHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.75)); renderer.setSize(w,h,false);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 1.75)); renderer.setSize(w,h,false);
   camera.aspect = w/h; camera.fov = w/h < .8 ? 68 : 50; camera.updateProjectionMatrix();
   if(stars) stars.material.uniforms.uPR.value = renderer.getPixelRatio();
 }
@@ -1609,6 +1591,8 @@ function stroke(spot,d,x,y){
 function addPet(){ pets++; try{ localStorage.setItem('simba-pets',pets); }catch(e){} showPets(); }
 
 /* ---------- sound: a soft sea, a breeze, the campfire, crickets after dark; a purr and a mew ---------- */
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let unmute = null;   // the silent loop that keeps iPhone sound on through the silent switch
 let ac = null, master = null, bus = null, harpOut = null, step = 0, nextAt = 0, soundOn = false, purrG = null, purrLevel = 0, noiseBuf = null, fireG = null, fireSet = -1, fireNear = 0, crickAt = 0, track = 0, playing = false;
 function audioInit(){
   try{
@@ -1739,10 +1723,17 @@ function mew(p=1){
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.5,t+.05); g.gain.exponentialRampToValueAtTime(.001,t+.6);
   o.connect(f).connect(g).connect(master); o.start(t); o.stop(t+.65);
 }
-function setSound(on,slow){   // slow: the long fade in when you first walk onto the beach
+function setSound(on,slow){   // slow: the long fade in when you first walk onto the beach. Call it from a tap: phones only start sound then
   soundOn = on && !!ac; $('#sound').setAttribute('aria-pressed', String(soundOn));
-  if(ac){ if(soundOn && ac.state === 'suspended') ac.resume().catch(()=>{}); master.gain.setTargetAtTime(soundOn?.25:0, ac.currentTime, slow ? 1.6 : .4); }
+  if(!ac) return;
+  if(navigator.audioSession) try{ navigator.audioSession.type = soundOn ? 'playback' : 'auto'; }catch(e){}
+  else if(iOS){ unmute ||= Object.assign(new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='), {loop:true}); unmute.setAttribute('playsinline',''); soundOn ? unmute.play().catch(()=>{}) : unmute.pause(); }
+  if(soundOn && ac.state !== 'running') ac.resume().catch(()=>{});   // 'suspended', or 'interrupted' after a call on an iPhone
+  master.gain.setTargetAtTime(soundOn ? (phone ? .5 : .25) : 0, ac.currentTime, slow ? 1.6 : .4);   // phone speakers lose the low sea and fire, so a little more
 }
+// rest the sound while the tab is hidden, and pick it up again on return
+document.addEventListener('visibilitychange', () => { if(!ac) return; if(document.hidden) ac.suspend().catch(()=>{}); else if(soundOn) ac.resume().catch(()=>{}); });
+addEventListener('pointerdown', () => { if(ac && soundOn && ac.state !== 'running') ac.resume().catch(()=>{}); }, {passive:true});
 
 /* ---------- views ---------- */
 let opener = null, hopT = 1;
@@ -1983,7 +1974,9 @@ canvas.addEventListener('pointerleave', () => { if(ptr && !ptr.down){ ptr = null
 
 /* ---------- loop ---------- */
 const clock = new THREE.Clock(); let time = 0, blinkAt = 2, blink = false;
+let frameN = 0;
 function loop(){
+  if(frameN++ % (phone ? 4 : 2) === 0) renderer.shadowMap.needsUpdate = true;
   const raw = Math.min(clock.getDelta(),.25), dt = Math.min(raw,.05); time += calm ? 0 : dt; const t = time;
   if(tw){
     tw.t += raw; const k = ease(Math.min(tw.t/tw.dur,1));
@@ -2054,7 +2047,7 @@ async function boot(){
     clearInterval(lineTimer); setPct(1);
     $('#load-text').textContent = '3D isn\'t available in this browser, so here is the simple version.';
     $('#enter').disabled = false;
-    $('#enter').addEventListener('click', () => { audioInit(); $('#loading').classList.add('gone'); $('#quick').hidden = false; canvas.hidden = true; entered = true; });
+    $('#enter').addEventListener('click', () => { audioInit(); setSound(true,true); playTrack(0); $('#loading').classList.add('gone'); $('#quick').hidden = false; canvas.hidden = true; entered = true; });
     return;
   }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -2064,7 +2057,16 @@ async function boot(){
   await Promise.race([Promise.all(['92px "Yatra One"','700 26px Nunito','500 22px "DM Mono"','40px Kalam'].map(f => document.fonts.load(f))), wait(3000)]).catch(()=>{});
   const steps = [buildSky,buildSea,buildGround,buildCity,buildStand,buildSimba,buildDecor,buildExtras,buildCamp,buildLife];
   for(let i=0;i<steps.length;i++){ steps[i](); setPct((i+1)/steps.length*.95); await frame(); }
-  soften(scene); applyTod(0); renderer.compile(scene,camera); loop(); setPct(1);
+  soften(scene); applyTod(0);
+  scene.traverse(o => {   // crumbs, eyes and cups are too small to cast a shadow anyone would see
+    if(!o.isMesh || o.isInstancedMesh || !o.castShadow) return;
+    o.geometry.boundingSphere || o.geometry.computeBoundingSphere(); const sc = new THREE.Vector3(); o.getWorldScale(sc);
+    if(o.geometry.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z) < .06) o.castShadow = false;
+  });
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  if(renderer.extensions.has('KHR_parallel_shader_compile')) await renderer.compileAsync(scene,camera).catch(() => {});   // shaders build in the background, so the lotus keeps moving
+  else renderer.compile(scene,camera);
+  loop(); setPct(1);
   clearInterval(lineTimer); $('#load-text').textContent = 'the stand is open.';
   const en = $('#enter'); en.disabled = false; en.focus({preventScroll:true});
   en.addEventListener('click', () => {
