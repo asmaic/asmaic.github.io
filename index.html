@@ -26,8 +26,15 @@ a{color:inherit}
 .scene.pet{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 24 24'%3E%3Cpath fill='%23e2507f' stroke='white' stroke-width='1.6' d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2.2 0 3.7 1.2 5.3 3 1.6-1.8 3.1-3 5.3-3 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") 15 15,pointer}
 
 /* loading */
-.loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(ellipse 60% 45% at 50% 36%,#fffaf7,rgba(255,250,247,0)),linear-gradient(180deg,#f6cfdb,#fbe4ea 38%,#fef6f2 68%,#f8dde4);transition:opacity 1s ease,visibility 1s}
+.loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;text-align:center;background:radial-gradient(ellipse 60% 45% at 50% 36%,#fffaf7,rgba(255,250,247,0)),linear-gradient(180deg,#f6cfdb,#fbe4ea 38%,#fef3ec 66%,#f8dbd0);transition:opacity 1.9s cubic-bezier(.45,0,.25,1) .45s,visibility 0s linear 2.4s}
+.loading::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 40%,#fbd3b4,rgba(251,211,180,0)),linear-gradient(180deg,#e9a3ae,#f2b996 55%,#eda585);opacity:0;transition:opacity 1.1s ease}
 .loading.gone{opacity:0;visibility:hidden}
+.loading.gone::before{opacity:1}
+.load-mid,.load-text{transition:opacity .9s ease,transform 1.8s cubic-bezier(.2,.7,.2,1),filter .9s ease}
+.loading.gone .load-mid{opacity:0;transform:translateY(-16px) scale(1.05);filter:blur(6px)}
+.loading.gone .load-text{opacity:0}
+.scene{transition:filter 2.8s cubic-bezier(.3,0,.2,1)}
+body:not(.entered) .scene{filter:blur(10px) saturate(.85) brightness(1.08)}
 .load-mid{position:relative;display:flex;flex-direction:column;align-items:center}
 .lotus{display:block;width:min(340px,80vw);height:auto;overflow:visible;margin:0 auto 2px;animation:float 7s ease-in-out infinite}
 .lotus path{stroke:#e59ab0;stroke-width:1.1;stroke-linejoin:round}
@@ -54,8 +61,9 @@ a{color:inherit}
 .label{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;min-height:40px;pointer-events:auto;background:rgba(48,24,18,.88);border:2px solid var(--marigold);border-radius:999px;color:var(--text);font:400 17px/1 var(--display);padding:9px 16px 6px 10px;white-space:nowrap;box-shadow:0 8px 20px rgba(30,8,2,.35);will-change:transform}
 .label svg{width:20px;height:20px;color:var(--rani);flex:none;margin-top:-3px}
 .label::after{content:"";position:absolute;left:50%;bottom:calc(-2px - var(--stem,8px));width:2px;height:var(--stem,8px);background:var(--marigold)}
-.label:hover,.label:focus-visible{background:var(--marigold);color:var(--ink)}
-.label:hover svg,.label:focus-visible svg{color:var(--ink)}
+.label:hover,.label:focus-visible{background:#8a3358;border-color:#d27a9b;color:#fff3e3}
+.label:hover svg,.label:focus-visible svg{color:#f9b6cb}
+.label:hover::after,.label:focus-visible::after{background:#d27a9b}
 .label.pop{animation:pulse .45s ease-in-out 4 alternate}
 @keyframes pulse{to{background:var(--marigold);color:var(--ink)}}
 .tip{position:absolute;left:0;top:0;font:600 14px/1.2 var(--body);background:rgba(48,24,18,.92);border:1px solid rgba(247,169,40,.6);border-radius:12px;padding:7px 11px;white-space:nowrap;pointer-events:none}
@@ -264,7 +272,7 @@ a{color:inherit}
 
 <div id="loading" class="loading">
   <div class="load-mid">
-    <svg id="lotus" class="lotus" viewBox="-110 -112 220 128" aria-hidden="true"><defs><linearGradient id="lp-p" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fffdfb"/><stop offset="0.55" stop-color="#fde8ee"/><stop offset="1" stop-color="#f4b9cb"/></linearGradient><linearGradient id="lp-m" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fcdfe8"/><stop offset="1" stop-color="#ec95b0"/></linearGradient><linearGradient id="lp-d" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6f8"/><stop offset="0.45" stop-color="#f9cfdc"/><stop offset="1" stop-color="#e0708f"/></linearGradient><radialGradient id="lp-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="0" cy="-38" r="96" fill="url(#lp-glow)"/><ellipse class="ripple" cx="0" cy="3" rx="86" ry="11"/><ellipse class="ripple r2" cx="0" cy="3" rx="86" ry="11"/><ellipse cx="-56" cy="4" rx="34" ry="6.5" fill="#b9d2aa" stroke="#93b484"/><ellipse cx="57" cy="5" rx="29" ry="5.5" fill="#b9d2aa" stroke="#93b484"/><g data-a="-80"><path d="M0 0C19 -16.2 14.2 -42.1 0 -54C-14.2 -42.1 -19 -16.2 0 0Z" fill="url(#lp-p)"/><path d="M0 -3Q2.3 -27.0 0 -47.5" class="vein"/></g><g data-a="80"><path d="M0 0C19 -16.2 14.2 -42.1 0 -54C-14.2 -42.1 -19 -16.2 0 0Z" fill="url(#lp-p)"/><path d="M0 -3Q2.3 -27.0 0 -47.5" class="vein"/></g><g data-a="-60"><path d="M0 0C21 -18.6 15.8 -48.4 0 -62C-15.8 -48.4 -21 -18.6 0 0Z" fill="url(#lp-p)"/><path d="M0 -3Q2.5 -31.0 0 -54.6" class="vein"/></g><g data-a="60"><path d="M0 0C21 -18.6 15.8 -48.4 0 -62C-15.8 -48.4 -21 -18.6 0 0Z" fill="url(#lp-p)"/><path d="M0 -3Q2.5 -31.0 0 -54.6" class="vein"/></g><g data-a="-38"><path d="M0 0C22 -20.4 16.5 -53.0 0 -68C-16.5 -53.0 -22 -20.4 0 0Z" fill="url(#lp-m)"/><path d="M0 -3Q2.6 -34.0 0 -59.8" class="vein"/></g><g data-a="38"><path d="M0 0C22 -20.4 16.5 -53.0 0 -68C-16.5 -53.0 -22 -20.4 0 0Z" fill="url(#lp-m)"/><path d="M0 -3Q2.6 -34.0 0 -59.8" class="vein"/></g><g data-a="-17"><path d="M0 0C22 -21.6 16.5 -56.2 0 -72C-16.5 -56.2 -22 -21.6 0 0Z" fill="url(#lp-m)"/><path d="M0 -3Q2.6 -36.0 0 -63.4" class="vein"/></g><g data-a="17"><path d="M0 0C22 -21.6 16.5 -56.2 0 -72C-16.5 -56.2 -22 -21.6 0 0Z" fill="url(#lp-m)"/><path d="M0 -3Q2.6 -36.0 0 -63.4" class="vein"/></g><g data-a="0"><path d="M0 0C23 -22.8 17.2 -59.3 0 -76C-17.2 -59.3 -23 -22.8 0 0Z" fill="url(#lp-d)"/><path d="M0 -3Q2.8 -38.0 0 -66.9" class="vein"/></g></svg>
+    <svg id="lotus" class="lotus" viewBox="-110 -112 220 128" aria-hidden="true"><defs><linearGradient id="lp-p" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fffdfb"/><stop offset="0.55" stop-color="#fde8ee"/><stop offset="1" stop-color="#f4b9cb"/></linearGradient><linearGradient id="lp-m" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#fcdfe8"/><stop offset="1" stop-color="#ec95b0"/></linearGradient><linearGradient id="lp-d" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6f8"/><stop offset="0.45" stop-color="#f9cfdc"/><stop offset="1" stop-color="#e0708f"/></linearGradient><radialGradient id="lp-glow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><circle cx="0" cy="-38" r="96" fill="url(#lp-glow)"/><ellipse class="ripple" cx="0" cy="3" rx="86" ry="11"/><ellipse class="ripple r2" cx="0" cy="3" rx="86" ry="11"/><path d="M0 3L36.8 13.8A84 12 0 1 1 64.3 10.7Z" fill="#b9d2aa" stroke="#93b484" stroke-linejoin="round"/><path d="M0 3L-65.5 -2.4M0 3L-25.9 -7.1M0 3L25.9 -7.1M0 3L65.5 -2.4M0 3L74.5 4.9M0 3L-6.6 13.8M0 3L-53.5 10.6M0 3L-75.3 3.9" fill="none" stroke="#93b484" stroke-width=".8" opacity=".55"/><g data-a="-80"><path d="M0 0C19 -16.2 14.2 -42.1 0 -54C-14.2 -42.1 -19 -16.2 0 0Z" fill="url(#lp-p)"/><path d="M0 -3Q2.3 -27.0 0 -47.5" class="vein"/></g><g data-a="80"><path d="M0 0C19 -16.2 14.2 -42.1 0 -54C-14.2 -42.1 -19 -16.2 0 0Z" fill="url(#lp-p)"/><path d="M0 -3Q2.3 -27.0 0 -47.5" class="vein"/></g><g data-a="-60"><path d="M0 0C21 -18.6 15.8 -48.4 0 -62C-15.8 -48.4 -21 -18.6 0 0Z" fill="url(#lp-p)"/><path d="M0 -3Q2.5 -31.0 0 -54.6" class="vein"/></g><g data-a="60"><path d="M0 0C21 -18.6 15.8 -48.4 0 -62C-15.8 -48.4 -21 -18.6 0 0Z" fill="url(#lp-p)"/><path d="M0 -3Q2.5 -31.0 0 -54.6" class="vein"/></g><g data-a="-38"><path d="M0 0C22 -20.4 16.5 -53.0 0 -68C-16.5 -53.0 -22 -20.4 0 0Z" fill="url(#lp-m)"/><path d="M0 -3Q2.6 -34.0 0 -59.8" class="vein"/></g><g data-a="38"><path d="M0 0C22 -20.4 16.5 -53.0 0 -68C-16.5 -53.0 -22 -20.4 0 0Z" fill="url(#lp-m)"/><path d="M0 -3Q2.6 -34.0 0 -59.8" class="vein"/></g><g data-a="-17"><path d="M0 0C22 -21.6 16.5 -56.2 0 -72C-16.5 -56.2 -22 -21.6 0 0Z" fill="url(#lp-m)"/><path d="M0 -3Q2.6 -36.0 0 -63.4" class="vein"/></g><g data-a="17"><path d="M0 0C22 -21.6 16.5 -56.2 0 -72C-16.5 -56.2 -22 -21.6 0 0Z" fill="url(#lp-m)"/><path d="M0 -3Q2.6 -36.0 0 -63.4" class="vein"/></g><g data-a="0"><path d="M0 0C23 -22.8 17.2 -59.3 0 -76C-17.2 -59.3 -23 -22.8 0 0Z" fill="url(#lp-d)"/><path d="M0 -3Q2.8 -38.0 0 -66.9" class="vein"/></g></svg>
     <h1 class="load-name">asma</h1>
     <p class="load-sub">sunset at burj cafeteria · al heera beach</p>
     <button type="button" id="enter" class="enter" disabled>enter</button>
@@ -1078,35 +1086,33 @@ function buildSimba(){
   const G = M('#e3954f',{roughness:.95}), C = M('#f6dfbd',{roughness:.95}), D = M('#c27a40',{roughness:.9}), P = M('#e48a8f'), IN = M('#f3c6a5',{roughness:.95});
   const E = new THREE.MeshStandardMaterial({color:'#c2bd52',emissive:'#3e4210',roughness:.25}), K = M('#20140e'), SHINE = new THREE.MeshBasicMaterial({color:'#fffaf0'});
   const tabby = (c,v,amt=.5) => c.copy(GING).lerp(DARK, smooth(.55,.95,.5+.5*Math.sin(v))*amt);
-  const body  = furBall((c,x,y,z) => { tabby(c,y*9+Math.sin(x*4)*1.4); c.lerp(CRM, smooth(.2,.9,z)*smooth(.3,-.4,y)*.8); });
-  const haunch = furBall((c,x,y,z) => tabby(c,z*8+y*3,.45), .05, .035);
-  const ruffC = furBall((c,x,y,z) => c.copy(LITE).lerp(CRM, smooth(-.4,.7,y)*.65), .05, .035);
-  const ruffG = furBall((c,x,y,z) => c.copy(GING).lerp(LITE, smooth(-.4,.8,y)*.8), .05, .035);
+  const body  = furBall((c,x,y,z) => { tabby(c,y*9+Math.sin(x*4)*1.4); c.lerp(CRM, smooth(.2,.9,z)*smooth(.3,-.4,y)*.8); }, .035, .02);
+  const haunch = furBall((c,x,y,z) => tabby(c,z*8+y*3,.45), .035, .02);
+  const ruffC = furBall((c,x,y,z) => c.copy(LITE).lerp(CRM, smooth(-.4,.7,y)*.65), .035, .025);
+  const chest = furBall((c,x,y,z) => { tabby(c,y*9,.35); c.lerp(CRM, smooth(.1,.8,z)*.85); }, .035, .02);   // cream fades into his chest
+  const plume = furBall((c,x,y,z) => c.copy(GING).lerp(LITE, smooth(-.2,1,y)*.35), .05, .03);
+  const ruff  = furBall((c,x,y,z) => c.copy(GING).lerp(LITE,.45).lerp(CRM, smooth(-.1,.8,z)*.7), .04, .03);
   const head  = furBall((c,x,y,z) => {
     c.copy(GING);
     if(y > .25 && z > .1) c.lerp(DARK, smooth(.6,.95,.5+.5*Math.cos(x*16))*smooth(.25,.6,y)*.6);   // the tabby M on his forehead
     c.lerp(LITE, smooth(0,-.6,y)*smooth(-.2,.6,z)*.7);
   }, .04, .025);
-  const cheek = furBall((c,x,y,z) => c.copy(LITE).lerp(GING, smooth(.2,.9,y)*.6), .06, .05);
+  const cheek = furBall((c,x,y,z) => c.copy(LITE).lerp(GING, smooth(.2,.9,y)*.6), .04, .03);
   simba = new THREE.Group();
   const add = (geo,m,x,y,z,parent=simba,sx,sy,sz) => { const o = mk(geo,m,x,y,z,parent); if(sx) o.scale.set(sx,sy,sz); return o; };
   const ball = new THREE.SphereGeometry(1,20,14);
-  add(body,fur,0,.19,-.02,simba,.19,.2,.21);
-  add(body,fur,0,.32,.06,simba,.14,.17,.13).rotation.x = -.2;
+  add(body,fur,0,.18,-.02,simba,.165,.185,.19);
+  add(chest,fur,0,.31,.06,simba,.12,.16,.115).rotation.x = -.2;
   for(const s of [-1,1]){
-    add(haunch,fur,s*.12,.11,-.04,simba,.11,.12,.14);
-    add(new THREE.CapsuleGeometry(.042,.16,4,10),G,s*.055,.11,.14);
-    add(ball,C,s*.055,.025,.18,simba,.05,.03,.065);
+    add(haunch,fur,s*.105,.1,-.04,simba,.095,.105,.13);
+    add(new THREE.CapsuleGeometry(.038,.16,4,10),G,s*.05,.11,.13);
+    add(ball,C,s*.05,.022,.165,simba,.042,.026,.058);
   }
-  add(ruffC,fur,0,.33,.15,simba,.13,.15,.08);   // the bib
-  for(let i=0;i<7;i++){   // the ruff round his neck
-    const a = i/7*Math.PI*2, front = Math.cos(a) > .3;
-    add(front ? ruffC : ruffG, fur, Math.sin(a)*.12, .44-(front?.02:0), .04+Math.cos(a)*.1, simba, .09,.085,.085);
-  }
+  add(ruff,fur,0,.42,.05,simba,.15,.1,.14);      // one soft ruff round his neck, cream at the front
   simbaHead = new THREE.Group(); simbaHead.position.set(0,.55,.06); simba.add(simbaHead);
   add(head,fur,0,0,0,simbaHead,.135,.12,.125);
   for(const s of [-1,1]){
-    add(cheek,fur,s*.105,-.045,.03,simbaHead,.07,.065,.07);
+    add(cheek,fur,s*.1,-.05,.02,simbaHead,.05,.048,.05);
     add(ball,C,s*.028,-.055,.1,simbaHead,.042,.032,.038);   // whisker pads
     const ear = add(new THREE.ConeGeometry(.058,.105,16),G,s*.08,.1,-.01,simbaHead); ear.rotation.set(-.1,0,-s*.3);
     add(new THREE.ConeGeometry(.04,.075,16),IN,0,-.012,.017,ear);
@@ -1125,9 +1131,9 @@ function buildSimba(){
   simbaHead.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(wh), new THREE.LineBasicMaterial({color:'#fff8ee',transparent:true,opacity:.75})));
   // the plume: fur balls that swell toward the middle, held high and curling forward over his back
   let parent = simba;
-  [.05,.062,.072,.08,.084,.08,.07,.056].forEach((r,i) => {
-    const p = new THREE.Group(); if(i===0) p.position.set(-.12,.1,-.17); else p.position.set(0,0,-.07); parent.add(p);
-    add(i%2 ? haunch : body, fur, 0,0,-.04, p, r,r,r*1.1); A.tail.push(p); parent = p;
+  [.04,.048,.055,.061,.065,.067,.065,.06,.052,.04].forEach((r,i) => {
+    const p = new THREE.Group(); if(i===0) p.position.set(-.11,.1,-.16); else p.position.set(0,0,-.05); parent.add(p);
+    add(plume, fur, 0,0,-.03, p, r,r,r*1.6); A.tail.push(p); parent = p;
   });
   simba.position.set(S.x+1.75,1.35,S.z+1.0); simba.rotation.y = -.3; simba.scale.setScalar(1.25);
   scene.add(simba); tag(simba,'simba, on duty','simba');
@@ -1148,20 +1154,20 @@ function buildDecor(){
   beads.forEach(([p,c],i) => { gm.setMatrixAt(i,m4.makeTranslation(p.x,p.y,p.z)); gm.setColorAt(i,new THREE.Color(c)); });
   gm.castShadow = true; scene.add(gm); tag(gm,'marigold torans');
 
-  // lamp posts along the promenade
-  for(const z of [22,10,-2]){
-    mk(new THREE.CylinderGeometry(.06,.09,3.2,8), M('#3d2b26'), 5.6,1.6,z);
-    mk(new THREE.CylinderGeometry(.2,.15,.42,6), lanternMat, 5.6,3.4,z);
-    mk(new THREE.ConeGeometry(.27,.24,6), M('#3d2b26'), 5.6,3.73,z);
-    glow(lampMat,2.2,5.6,3.4,z); contact(5.6,z,.9);
-  }
+  // lamp posts with star-cut fanoos: three along the promenade, and one by the camp that holds the fairy lights
+  const post = (x,z) => {
+    mk(new THREE.CylinderGeometry(.06,.09,3.2,8), M('#3d2b26'), x,1.6,z);
+    mk(new THREE.CylinderGeometry(.2,.15,.42,6), lanternMat, x,3.4,z);
+    mk(new THREE.ConeGeometry(.27,.24,6), M('#3d2b26'), x,3.73,z);
+    glow(lampMat,2.2,x,3.4,z); contact(x,z,.9);
+  };
+  for(const z of [22,10,-2]) post(5.6,z);
+  post(-2.6,1);
   const lampLight = new THREE.PointLight('#ffb35c',2,10,2); lampLight.position.set(5.4,3.2,10); scene.add(lampLight); warm.push([lampLight,2,6]);
-  // a bamboo pole on the sand for the fairy lights
-  mk(new THREE.CylinderGeometry(.06,.07,3.9,8), M('#b8935a'), -2.6,1.95,1); contact(-2.6,1,.6);
 
   // fairy lights
   const lineMat = new THREE.LineBasicMaterial({color:'#3b2a26'});
-  const runs = [[V(S.x+3.4,3.55,S.z+1.8),V(5.6,3.5,-2),14,.5],[V(5.6,3.5,-2),V(5.6,3.5,10),20,.8],[V(S.x-3.4,3.55,S.z+1.8),V(-2.6,3.9,1),16,.6]];
+  const runs = [[V(S.x+3.4,3.55,S.z+1.8),V(5.6,3.5,-2),14,.5],[V(5.6,3.5,-2),V(5.6,3.5,10),20,.8],[V(S.x-3.4,3.55,S.z+1.8),V(-2.6,3.5,1),16,.6]];
   const bulbs = [];
   for(const [a,b,n,s] of runs){ const pts=sag(a,b,n,s); scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lineMat)); pts.slice(1,-1).forEach(p => bulbs.push(p)); }
   fairy = new THREE.InstancedMesh(new THREE.SphereGeometry(.05,8,6), new THREE.MeshBasicMaterial({color:'#ffffff'}), bulbs.length);
@@ -1630,7 +1636,7 @@ function audioInit(){
     bed(buf,0,filt('lowpass',320),am,purrG,master);
     // the lullaby: harp and music box → a gentle compressor, with a soft room around them
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.attack.value = .01; comp.release.value = .3; comp.connect(master);
-    bus = ac.createGain(); bus.gain.value = .25; bus.connect(comp);
+    bus = ac.createGain(); bus.gain.value = .2; bus.connect(comp);
     const verb = ac.createConvolver(), send = ac.createGain(); verb.buffer = room(2.8); send.gain.value = .5;
     bus.connect(send).connect(verb).connect(filt('lowpass',4000)).connect(comp);
     harpOut = filt('lowpass',2600); harpOut.connect(bus);
@@ -1733,9 +1739,9 @@ function mew(p=1){
   g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.5,t+.05); g.gain.exponentialRampToValueAtTime(.001,t+.6);
   o.connect(f).connect(g).connect(master); o.start(t); o.stop(t+.65);
 }
-function setSound(on){
+function setSound(on,slow){   // slow: the long fade in when you first walk onto the beach
   soundOn = on && !!ac; $('#sound').setAttribute('aria-pressed', String(soundOn));
-  if(ac){ if(soundOn && ac.state === 'suspended') ac.resume().catch(()=>{}); master.gain.setTargetAtTime(soundOn?.6:0, ac.currentTime, .4); }
+  if(ac){ if(soundOn && ac.state === 'suspended') ac.resume().catch(()=>{}); master.gain.setTargetAtTime(soundOn?.25:0, ac.currentTime, slow ? 1.6 : .4); }
 }
 
 /* ---------- views ---------- */
@@ -1801,7 +1807,7 @@ async function copyMail(){
 const GB = {db:null, sb:false, can:null, owner:false, started:false, els:new Map(), rep:new Map()};
 // Off claude.ai (the github.io copy) the book lives in Supabase: anyone can read and sign it; asma removes notes from the Supabase dashboard.
 // The key is the public one, made to sit in a web page; the table's row-level security (guestbook.sql) is what guards the book.
-const SB = {url:'', key:''};
+const SB = {url:'https://jizfnspacajdyzptmfzj.supabase.co', key:'sb_publishable_jYgsfcgCVAoyI-uM49pu1w_EhaNSp_l'};
 const sb = (path,init={}) => fetch(`${SB.url}/rest/v1/${path}`, {...init, headers:{apikey:SB.key, 'content-type':'application/json'}});
 const sbRow = d => ({name:d.name, text:d.body, at:Date.parse(d.created_at)});
 async function sbLoad(){   // fetch the whole book and draw it again: notes newest first, replies oldest first under their note
@@ -2022,7 +2028,7 @@ function loop(){
 
   // simba: tail, blink, glance, hop
   joy = Math.max(0, joy-raw*.22); grump = Math.max(0, grump-raw*1.4);
-  A.tail.forEach((s,i) => { s.rotation.y = (i===0?.35:.03) + Math.sin(t*(1.4+grump*9)+i*.5)*(i===0?.12:.05)*(1+grump*2); s.rotation.x = i===0 ? 1.15+joy*.25 : .16+joy*.03; });
+  A.tail.forEach((s,i) => { s.rotation.y = (i===0?.35:.03) + Math.sin(t*(1.4+grump*9)+i*.4)*(i===0?.12:.04)*(1+grump*2); s.rotation.x = i===0 ? 1.15+joy*.25 : .125+joy*.025; });
   if(t > blinkAt){ blink = true; if(t > blinkAt+.13){ blink = false; blinkAt = t+2.5+Math.random()*3; } }
   A.eyes.forEach(e => e.scale.y = blink ? .12 : 1-joy*.78);   // happy squint while being petted
   const fdx = F.x-simba.position.x, fdz = F.z-simba.position.z, watch = F.wait <= 0 && !view && joy < .1 && fdx*fdx+fdz*fdz < 49;   // he pretends not to notice her, but his head follows
@@ -2062,8 +2068,8 @@ async function boot(){
   clearInterval(lineTimer); $('#load-text').textContent = 'the stand is open.';
   const en = $('#enter'); en.disabled = false; en.focus({preventScroll:true});
   en.addEventListener('click', () => {
-    audioInit(); setSound(true); playTrack(0);
-    $('#loading').classList.add('gone'); $('#hud').hidden = false; entered = true;
+    audioInit(); setSound(true,true); playTrack(0);
+    $('#loading').classList.add('gone'); document.body.classList.add('entered'); $('#hud').hidden = false; entered = true;
     const h = location.hash.slice(1);
     if(spots.some(s => s.id === h)){ cur = {'say-hi':0, 'guest-book':1, music:3}[h] ?? HOME; goStop(cur); openView(h); }
     else goStop(HOME);
@@ -2073,6 +2079,5 @@ async function boot(){
 boot();
 }
 </script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
