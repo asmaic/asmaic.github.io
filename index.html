@@ -1060,10 +1060,10 @@ function buildStand(){
   const noteTex = tex(cv(256,180,(x,w,h) => { x.fillStyle=CREAM; x.fillRect(0,0,w,h); x.strokeStyle='rgba(23,112,122,.35)'; x.lineWidth=2; for(let y=30;y<h;y+=26){ x.beginPath(); x.moveTo(0,y); x.lineTo(w,y); x.stroke(); } x.strokeStyle=INK; x.lineWidth=3; for(let y=26;y<h-20;y+=26){ x.beginPath(); x.moveTo(24,y); for(let i=24;i<w-30-rnd()*60;i+=8) x.lineTo(i,y-3+Math.sin(i*.4)*4); x.stroke(); } }));
   const note = mk(new THREE.PlaneGeometry(.52,.37), new THREE.MeshLambertMaterial({map:noteTex}), -1.6,1.357,1.0, st);
   note.rotation.set(-Math.PI/2,0,.25); tag(note,'a note: simba is in charge (the cook disagrees)');
-  const chai = new THREE.Group(); chai.position.set(2.5,1.35,.78); st.add(chai);   // two karak chais beside simba: one is yours
+  const chai = new THREE.Group(); chai.position.set(2.5,1.35,.78); st.add(chai);   // dou cup chai beside simba: one is yours
   const glassM = M('#c8813f',{roughness:.2,transparent:true,opacity:.9}), milkM = M('#f0d9b8');
   for(const [x,z] of [[0,0],[.24,.14]]){ mk(new THREE.CylinderGeometry(.065,.05,.15,14), glassM, x,.075,z, chai); mk(new THREE.CylinderGeometry(.06,.06,.01,14), milkM, x,.145,z, chai); }
-  tag(chai,'two karak chais, one is yours');
+  tag(chai,'dou cup chai, one is yours');
 
   const printer = new THREE.Group(); printer.position.set(-.2,1.35,.95); st.add(printer);
   mk(rb(.52,.26,.42,.06), M('#3e302c',{roughness:.5}), 0,.13,0, printer);
@@ -1324,9 +1324,10 @@ function buildCook(st,steel){
   }
   mk(new THREE.BoxGeometry(.03,.006,.006), frame, 0,.03,.142, head);   // the bridge
   mk(new THREE.SphereGeometry(.024,8,6), skin, 0,-.01,.14, head);   // nose
-  mk(new THREE.CapsuleGeometry(.012,.03,4,8), hair, 0,-.055,.13, head).rotation.z = Math.PI/2;   // a short moustache, corner to corner of his mouth
-  mk(new THREE.BoxGeometry(.05,.007,.01), M('#a8574a'), 0,-.08,.116, head);   // mouth
-  mk(new THREE.SphereGeometry(.034,10,8), hair, 0,-.132,.075, head).scale.set(.95,1.25,.8);   // goatee, on the chin
+  const lip = [...Array(9)].map((_,i) => { const x = (i/8-.5)*.06, y = -.049-.011*(x/.03)**4; return V(x, y, Math.sqrt(.142**2-x*x-y*y)); });
+  mk(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lip), 16, .0055, 6), hair, 0,0,0, head);   // thin moustache along the lip, down to the corners of his mouth
+  mk(new THREE.BoxGeometry(.05,.007,.01), M('#a8574a'), 0,-.062,.126, head);   // mouth
+  mk(new THREE.SphereGeometry(.1445,20,10,Math.PI/2-1.1,2.2,2.1,.85), hair, 0,0,0, head);   // short trimmed beard over the chin and along the jaw
   mk(new THREE.CylinderGeometry(.115,.12,.12,16), white, 0,.17,0, head);   // toque
   mk(new THREE.SphereGeometry(.15,14,10), white, 0,.28,0, head).scale.y = .7;
   const arm = s => {   // he faces +z, so his right arm is at -x
