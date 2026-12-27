@@ -2199,10 +2199,10 @@ function loop(){
   foam.position.x = -7.4 + Math.sin(t*.9)*.35; foam.material.opacity = .3 + Math.sin(t*.9+1)*.12;
 
   surya.material.rotation = t*.03;
-  spit.rotation.y = t*.5; heatMat.color.setScalar(.86+Math.sin(t*2.3)*.09+Math.sin(t*5.1)*.05);
+  spit.rotation.y = t*.15;   // a slow turn, about 40 s a round heatMat.color.setScalar(.86+Math.sin(t*2.3)*.09+Math.sin(t*5.1)*.05);
   for(const ml of A.mallows){   // each turns on its stick: white, golden, brown, then a fresh one goes on
     const k = (t/26+ml.ph)%1;
-    ml.m.rotation.y = t*.9+ml.ph*9;
+    ml.m.rotation.y = t*.25+ml.ph*9;
     ml.mat.color.copy(k < .45 ? tmpC.lerpColors(MALLOW[0],MALLOW[1],k/.45) : tmpC.lerpColors(MALLOW[1],MALLOW[2],Math.min(1,(k-.45)/.4)));
     ml.m.scale.setScalar(k > .97 ? .001 : Math.min(1,k*40)*(1+.12*Math.min(1,k/.6)));   // it puffs up a little as it toasts
   }
