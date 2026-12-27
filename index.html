@@ -117,8 +117,6 @@ body:not(.entered) .scene{filter:blur(10px) saturate(.85) brightness(1.08)}
 .btn:hover{background:#c93c69}
 .chip{min-height:34px;border-radius:999px;border:2px solid var(--rani);background:transparent;color:var(--rani);font-weight:800;font-size:14px;padding:4px 12px}
 
-/* about: the note */
-
 /* projects: the menu board */
 .board{--r:0deg;position:relative;overflow:hidden;width:min(980px,100%);background:#0f3a3e;color:var(--text);border:3px solid var(--gold);border-radius:28px;padding:clamp(22px,4vw,40px);box-shadow:0 30px 70px rgba(10,20,20,.5)}
 .board::before,.board::after{content:"";position:absolute;width:220px;height:220px;background:var(--mandala) center/contain no-repeat;opacity:.22;pointer-events:none}
@@ -753,7 +751,7 @@ const rim = new THREE.DirectionalLight('#ff9a5c',1.1); rim.position.copy(SUN).no
 const warm = [];  // shop lights, brighter at night
 
 /* things the loop animates */
-const A = {lotus:[], kites:[], birds:[], flames:[], tail:[], eyes:[], clouds:[], fire:[], mallows:[]};
+const A = {lotus:[], kites:[], birds:[], flames:[], tail:[], eyes:[], clouds:[], fire:[], mallows:[], chai:[]};
 let flagGeo, flagBase, heatMat, fireLight, record, recLabel, arm, recSpin = 0, sky, skyU, seaGeo, seaBase, seaDamp, seaMat, foam, sunSpr, surya, moon, stars, spit, simba, simbaHead, fairy, fairyBase, lampMat, lanternMat, winMats = [], crownMat, mosqueMat, dhow, bottleGlint, cloudMat;
 
 /* ---------- builders ---------- */
@@ -1056,15 +1054,16 @@ function buildStand(){
   for(const [x,z] of [[-.22,.08],[-.15,.18]]) mk(new THREE.CylinderGeometry(.032,.024,.045,12), M(CREAM), x,.022,z, dallah);
   tag(dallah,'a dallah of arabic coffee');
 
-  // a note on the counter, the receipt printer (resume)
-  const noteTex = tex(cv(256,180,(x,w,h) => { x.fillStyle=CREAM; x.fillRect(0,0,w,h); x.strokeStyle='rgba(23,112,122,.35)'; x.lineWidth=2; for(let y=30;y<h;y+=26){ x.beginPath(); x.moveTo(0,y); x.lineTo(w,y); x.stroke(); } x.strokeStyle=INK; x.lineWidth=3; for(let y=26;y<h-20;y+=26){ x.beginPath(); x.moveTo(24,y); for(let i=24;i<w-30-rnd()*60;i+=8) x.lineTo(i,y-3+Math.sin(i*.4)*4); x.stroke(); } }));
-  const note = mk(new THREE.PlaneGeometry(.52,.37), new THREE.MeshLambertMaterial({map:noteTex}), -1.6,1.357,1.0, st);
-  note.rotation.set(-Math.PI/2,0,.25); tag(note,'a note: simba is in charge (the cook disagrees)');
   const chai = new THREE.Group(); chai.position.set(2.5,1.35,.78); st.add(chai);   // dou cup chai, beside simba
   const glassM = M('#c8813f',{roughness:.2,transparent:true,opacity:.9}), milkM = M('#f0d9b8');
-  for(const [x,z] of [[0,0],[.24,.14]]){ mk(new THREE.CylinderGeometry(.065,.05,.15,14), glassM, x,.075,z, chai); mk(new THREE.CylinderGeometry(.06,.06,.01,14), milkM, x,.145,z, chai); }
+  const vapour = new THREE.SphereGeometry(.03,8,6), vapourM = new THREE.MeshBasicMaterial({color:'#fffaf4',transparent:true,opacity:0,depthWrite:false});
+  [[0,0],[.24,.14]].forEach(([x,z],c) => {
+    mk(new THREE.CylinderGeometry(.065,.05,.15,14), glassM, x,.075,z, chai); mk(new THREE.CylinderGeometry(.06,.06,.01,14), milkM, x,.145,z, chai);
+    for(let i=0;i<4;i++){ const m = new THREE.Mesh(vapour, vapourM.clone()); chai.add(m); A.chai.push({m, x, z, ph:i/4+c*.13}); }   // steam: they're hot
+  });
   tag(chai,'dou cup chai');
 
+  // the receipt printer (resume)
   const printer = new THREE.Group(); printer.position.set(-.2,1.35,.95); st.add(printer);
   mk(rb(.52,.26,.42,.06), M('#3e302c',{roughness:.5}), 0,.13,0, printer);
   const slip = mk(new THREE.PlaneGeometry(.3,.42), M('#fffaf0',{side:THREE.DoubleSide}), 0,.4,.09, printer); slip.rotation.x = -.3;
@@ -1343,7 +1342,7 @@ function buildCook(st,steel){
   mk(new THREE.BoxGeometry(.025,.1,.03), dark, 0,-.05,0, knife);
   mk(new THREE.BoxGeometry(.008,.3,.05), steel, 0,-.25,.012, knife);
   const tip = new THREE.Object3D(); tip.position.y = -.4; knife.add(tip);
-  tag(g,'chef s, who makes the best shawarma in town · click to watch him work','chef');
+  tag(g,'chef s · click to watch him work','chef');
   // the griddle and the wrap on it
   const gr = new THREE.Group(); gr.position.copy(COOK.grill); st.add(gr);
   mk(rb(.44,.03,.3,.01), M('#2c2826',{metalness:.6,roughness:.4}), 0,.015,0, gr);
@@ -2206,6 +2205,10 @@ function loop(){
     ml.m.rotation.y = t*.9+ml.ph*9;
     ml.mat.color.copy(k < .45 ? tmpC.lerpColors(MALLOW[0],MALLOW[1],k/.45) : tmpC.lerpColors(MALLOW[1],MALLOW[2],Math.min(1,(k-.45)/.4)));
     ml.m.scale.setScalar(k > .97 ? .001 : Math.min(1,k*40)*(1+.12*Math.min(1,k/.6)));   // it puffs up a little as it toasts
+  }
+  for(const v of A.chai){   // puffs of steam curl up off the chai and thin out
+    const k = (t*.35+v.ph)%1;
+    v.m.position.set(v.x+Math.sin(t*1.7+v.ph*9)*.025*k, .16+k*.34, v.z); v.m.scale.setScalar(.5+k*1.5); v.m.material.opacity = .42*(1-k)*Math.min(1,k*5);
   }
   if(cook) cookStep(calm ? 0 : dt, t);
   A.fire.forEach((f,i) => { f.scale.set(1+Math.sin(t*7+i)*.08, .78+Math.sin(t*9.3+i*2.1)*.2+Math.sin(t*15.7+i)*.1, 1); f.rotation.z = Math.sin(t*3.1+i*1.7)*.12; });
