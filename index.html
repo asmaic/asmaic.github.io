@@ -148,7 +148,7 @@ body:not(.entered) .scene{filter:blur(10px) saturate(.85) brightness(1.08)}
 
 /* resume: the receipt printer */
 .print{display:flex;flex-direction:column;align-items:center;margin:auto}
-.printer{position:relative;z-index:1;width:min(370px,88vw);height:62px;border-radius:20px 20px 12px 12px;background:linear-gradient(#54423d,#2e2321);box-shadow:0 18px 40px rgba(20,6,2,.5);display:flex;align-items:center;justify-content:space-between;padding:0 18px}
+.printer{position:relative;z-index:1;width:min(370px,88vw);height:76px;border-radius:20px 20px 12px 12px;background:linear-gradient(#54423d,#2e2321);box-shadow:0 18px 40px rgba(20,6,2,.5);display:flex;align-items:center;justify-content:space-between;padding:0 18px 16px}
 .printer::after{content:"";position:absolute;left:24px;right:24px;bottom:9px;height:6px;border-radius:9px;background:#120c0a}
 .pbtns{display:flex;gap:8px}
 a.again{display:inline-flex;align-items:center;text-decoration:none}
@@ -160,6 +160,7 @@ a.again{display:inline-flex;align-items:center;text-decoration:none}
 .receipt{background:#fffaf0;color:#3a2a22;font:400 13.5px/1.55 var(--mono);padding:34px 20px 34px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/14px 100%}
 .receipt img{display:block;width:64px;height:64px;margin:0 auto 8px}
 .receipt .c{text-align:center;margin:0 0 10px}
+.receipt .flags{justify-content:center;margin-top:6px}
 .receipt .big{font:400 24px/1.1 var(--display);color:var(--ink)}
 .receipt h3{font:500 14px/1 var(--mono);margin:18px 0 8px;padding-bottom:6px;border-bottom:1px dashed #b9a596}
 .receipt ul{list-style:none;margin:0;padding:0}
@@ -202,25 +203,31 @@ a.again{display:inline-flex;align-items:center;text-decoration:none}
 .view.side{background:none;pointer-events:none}
 .view.side>article{pointer-events:auto;margin:auto clamp(16px,5vw,72px) auto auto}
 .pet-help{margin:0;padding:0 22px 16px;font-size:15px;color:#7a5240}
-.crate{width:min(420px,100%);overflow:hidden}
+.crate{width:min(460px,100%);overflow:hidden}
 .crate header{background:#5a2414;color:var(--paper);font:400 21px/1 var(--display);padding:18px 22px 13px}
 #now{margin:14px 22px 2px;font-weight:800;color:var(--rani)}
-.records{list-style:none;margin:0;padding:8px 14px;display:grid;gap:8px;perspective:800px}
+/* a wooden crate of records, covers facing you; the one under your finger rises out of it, the picked one rises and its vinyl spins up out of the sleeve */
+.records{position:relative;list-style:none;margin:0 16px;padding:60px 8px 0;display:flex;justify-content:center;perspective:800px}
+.records::after{content:"simba's records";content:"simba's records" / "";position:absolute;z-index:3;left:0;right:0;bottom:-14px;height:34px;display:grid;place-items:center;border-radius:8px 8px 12px 12px;background:repeating-linear-gradient(180deg,transparent 0 13px,rgba(0,0,0,.13) 13px 14px),linear-gradient(#a26a3e,#7b4c2a);box-shadow:0 8px 14px rgba(40,12,4,.3),inset 0 2px 0 rgba(255,220,170,.35);color:rgba(255,236,210,.8);font:400 15px/1 var(--display);pointer-events:none}
+.records li{position:relative;flex:0 1 96px;margin:0 -4px}
+.records li:hover,.records li:focus-within{z-index:2}
 /* flipping through the crate: as the card opens, each record swings up toward you, one after another */
 .view.in .records li{transform-origin:50% 100%;animation:flip .55s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(.3s + var(--i)*.1s)}
 @keyframes flip{from{opacity:0;transform:rotateX(78deg)}}
-.record{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;background:#fff8ec;border:2px solid transparent;border-radius:16px;padding:8px;color:var(--ink)}
-.record:hover{border-color:#f0c9a0}
-.record[aria-pressed=true]{border-color:var(--c);background:#fff}
-/* a sleeve with the vinyl peeking out; the picked one slides out and spins */
-.sleeve{position:relative;isolation:isolate;width:56px;height:56px}
-.sleeve::after{content:"";position:absolute;inset:0;z-index:1;border-radius:10px;background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 60%),var(--c);box-shadow:3px 0 6px rgba(40,12,4,.3)}
-.disc{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(transparent 0 10%,rgba(255,255,255,.16) 14%,transparent 18% 60%,rgba(255,255,255,.12) 64%,transparent 68%),radial-gradient(circle,#fff3df 0 5%,var(--c) 6% 30%,transparent 31%),repeating-radial-gradient(circle,#191210 0 1.5px,#2e231f 1.5px 2.5px);translate:7px 0;transition:translate .7s cubic-bezier(.2,.8,.2,1)}
-.record:hover .disc{translate:12px 0}
-.record[aria-pressed=true] .disc{translate:26px 0;animation:spin 1.8s linear infinite}
+.record{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;background:none;rotate:calc((var(--i) - 2)*1.2deg);transition:translate .35s cubic-bezier(.2,.8,.2,1),rotate .35s}
+.records li:hover .record,.record:focus-visible{translate:0 -26px;rotate:0deg}
+.record[aria-pressed=true]{translate:0 -14px;rotate:0deg}
+.sleeve{position:absolute;inset:0;z-index:1;overflow:hidden;border-radius:3px;background:linear-gradient(135deg,rgba(255,255,255,.25),transparent 60%),var(--c);box-shadow:0 5px 12px rgba(40,12,4,.35);text-align:left}
+.sleeve img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sleeve b{display:block;padding:7px 8px;font:400 13px/1.1 var(--display);color:#fff}
+.sleeve.home{background:var(--mandala) 50% 165%/80% no-repeat,#f3d4c8}
+.sleeve.home b{color:var(--ink);font:700 13px/1.1 var(--hand);text-shadow:0 0 3px #f3d4c8,0 0 6px #f3d4c8}
+.record[aria-pressed=true] .sleeve{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c),0 8px 16px rgba(40,12,4,.4)}
+.disc{position:absolute;left:7%;top:7%;width:86%;aspect-ratio:1;border-radius:50%;background:conic-gradient(transparent 0 10%,rgba(255,255,255,.16) 14%,transparent 18% 60%,rgba(255,255,255,.12) 64%,transparent 68%),radial-gradient(circle,#fff3df 0 5%,var(--c) 6% 30%,transparent 31%),repeating-radial-gradient(circle,#191210 0 1.5px,#2e231f 1.5px 2.5px);transition:translate .7s cubic-bezier(.2,.8,.2,1)}
+.records li:hover .disc{translate:0 -12%}
+.record[aria-pressed=true] .disc{translate:0 -46%;animation:spin 1.8s linear infinite}
 @keyframes spin{to{rotate:360deg}}
-.record b{display:block;font:400 18px/1.15 var(--display)}
-.record small{display:block;font-size:13.5px;color:#7a5240;line-height:1.35}
+.cap{min-height:1.55em;margin:24px 22px 0;text-align:center;font-weight:700;font-size:15px;color:#7a5240}
 .crate .id-foot{padding:8px 22px 20px}
 .listen{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 22px 4px}
 .listen .btn{min-height:42px;font-size:17px;padding:10px 18px 7px}
@@ -254,11 +261,6 @@ a.again{display:inline-flex;align-items:center;text-decoration:none}
   .view.side>article{margin:auto auto 0;width:100%}
   #v-simba .portrait{display:none}
   #v-simba .id-body{grid-template-columns:1fr;padding:16px 20px 10px}
-  .records{grid-template-columns:1fr 1fr}
-  .record{grid-template-columns:52px minmax(0,1fr);gap:6px}
-  .sleeve{width:44px;height:44px}
-  .record[aria-pressed=true] .disc{translate:15px 0}
-  .record b{font-size:16px}
   .listen{margin-inline:16px;gap:6px 10px}
   .listen .btn{padding:10px 14px 7px}
 }
@@ -383,7 +385,7 @@ a.again{display:inline-flex;align-items:center;text-decoration:none}
     <div id="slip" class="slip">
       <div class="receipt">
         <img class="mandala-img" alt="">
-        <p class="c"><span class="big">Burj Cafeteria</span><br><span lang="ar">كافتيريا البرج</span><br>al heera beach, sharjah ↔ islamabad</p>
+        <p class="c"><span class="big">Burj Cafeteria</span><br><span lang="ar">كافتيريا البرج</span><br>cs @ nust<span class="flags" data-flags></span></p>
         <p class="row"><span>order #2026</span><span>table: you</span></p>
         <h3>education</h3>
         <ul>
@@ -463,6 +465,7 @@ a.again{display:inline-flex;align-items:center;text-decoration:none}
     <p id="now" aria-live="polite">the needle is up. pick a record</p>
     <p id="listen" class="listen" hidden><a id="sp" class="btn" target="_blank" rel="noopener" aria-label="the whole song on spotify">spotify ↗</a><a id="am" target="_blank" rel="noopener">apple music ↗</a><a id="yt" target="_blank" rel="noopener">youtube ↗</a></p>
     <ul id="records" class="records"></ul>
+    <p id="cap" class="cap"></p>
     <div class="id-foot"><button type="button" id="play" class="chip" disabled>lift the needle</button><span class="small">15 second tastes, previews from Apple Music</span></div>
   </article>
 </div>
@@ -554,13 +557,13 @@ const spots = [
 ];
 // the record crate: simba's lullaby is played live by the page; her records play a 15 second taste of Apple's 30 second preview,
 // from its loudest stretch (at, in seconds), each at its own level (vol) so a loud master and a quiet one land alike; the whole song opens elsewhere
-const AP = 'https://audio-ssl.itunes.apple.com/itunes-assets/', AM = 'https://music.apple.com/us/album/';
+const AP = 'https://audio-ssl.itunes.apple.com/itunes-assets/', AM = 'https://music.apple.com/us/album/', MZ = 'https://is1-ssl.mzstatic.com/image/thumb/';   // previews, links, album covers
 const tracks = [
   {name:"simba's lullaby",       by:'harp and music box, played right here', c:'#d78a86', here:true},
-  {name:'Violet',                by:'Majid Jordan', c:'#7a5cc2', at:15,   vol:.08, clip:AP+'AudioPreview211/v4/7e/8f/6b/7e8f6b56-23ff-448e-f0f1-681c98424f0c/mzaf_12647410343208593491.plus.aac.p.m4a', am:AM+'violet/6827328253?i=6827328255'},
-  {name:'Cherish the Day',       by:'Sade',         c:'#c98a3a', at:.75,  vol:.2,  clip:AP+'AudioPreview221/v4/f5/ef/53/f5ef5337-385c-804b-1716-09e6f7821d53/mzaf_1360705290361924160.plus.aac.p.m4a', am:AM+'cherish-the-day/158796559?i=158796608'},
-  {name:'Ah W Noss',             by:'Nancy Ajram',  c:RANI,    ar:'آه ونص', at:2.25, vol:.11, clip:AP+'AudioPreview221/v4/3a/81/1e/3a811ea5-5fd4-f215-073f-a32d08a6d3bb/mzaf_6839834683079102557.plus.aac.p.m4a', am:AM+'ah-w-noss/713763965?i=713764116'},
-  {name:'Nassam Alayna El Hawa', by:'Fairouz',      c:PEACOCK, ar:'نسّم علينا الهوى', at:6.5, vol:.37, clip:AP+'AudioPreview221/v4/d8/fa/56/d8fa56a3-aaab-3b50-57e9-46a359489b96/mzaf_2590943951049550490.plus.aac.p.m4a', am:AM+'nassam-alayna-el-hawa/1421917895?i=1421918281'},
+  {name:'Violet',                by:'Majid Jordan', c:'#7a5cc2', at:15,   vol:.08, clip:AP+'AudioPreview211/v4/7e/8f/6b/7e8f6b56-23ff-448e-f0f1-681c98424f0c/mzaf_12647410343208593491.plus.aac.p.m4a', art:MZ+'Music211/v4/d2/2d/d4/d22dd448-b9bd-8bb3-fc61-6c8808200a4c/808391207769.jpg/300x300bb.jpg', am:AM+'violet/6827328253?i=6827328255'},
+  {name:'Cherish the Day',       by:'Sade',         c:'#c98a3a', at:.75,  vol:.2,  clip:AP+'AudioPreview221/v4/f5/ef/53/f5ef5337-385c-804b-1716-09e6f7821d53/mzaf_1360705290361924160.plus.aac.p.m4a', art:MZ+'Music125/v4/18/c8/d7/18c8d7bc-8491-09e6-df0d-6e0a83ead680/mzi.wsikzifg.jpg/300x300bb.jpg', am:AM+'cherish-the-day/158796559?i=158796608'},
+  {name:'Ah W Noss',             by:'Nancy Ajram',  c:RANI,    ar:'آه ونص', at:2.25, vol:.11, clip:AP+'AudioPreview221/v4/3a/81/1e/3a811ea5-5fd4-f215-073f-a32d08a6d3bb/mzaf_6839834683079102557.plus.aac.p.m4a', art:MZ+'Music114/v4/3e/b3/18/3eb318aa-42d3-ecb1-93e2-8353d9c80747/00724357665056.jpg/300x300bb.jpg', am:AM+'ah-w-noss/713763965?i=713764116'},
+  {name:'Nassam Alayna El Hawa', by:'Fairouz',      c:PEACOCK, ar:'نسّم علينا الهوى', at:6.5, vol:.37, clip:AP+'AudioPreview221/v4/d8/fa/56/d8fa56a3-aaab-3b50-57e9-46a359489b96/mzaf_2590943951049550490.plus.aac.p.m4a', art:MZ+'Music128/v4/37/47/1e/37471e8e-ac4d-20fc-4d13-6cb57deeb083/cover.jpg/300x300bb.jpg', am:AM+'nassam-alayna-el-hawa/1421917895?i=1421918281'},
 ];
 const CLIP = 15, CLIP_VOL = 1;   // seconds of each taste; CLIP_VOL turns every clip up or down together
 const songURL = (r,yt) => yt ? 'https://www.youtube.com/results?search_query='+encodeURIComponent(r.name+' '+r.by) : 'https://open.spotify.com/search/'+encodeURIComponent(r.name+' '+r.by);
@@ -670,7 +673,9 @@ $$('.mandala-img').forEach(i => i.src = mandalaURL);
 const lotusIcon = '<svg aria-hidden="true"><use href="#i-lotus"/></svg>';
 $('#dishes').innerHTML = dishes.map((d,i) => `<button type="button" class="dish" data-dish="${i}" style="--c:${d.c}"><span class="plate">${lotusIcon}</span><b>${d.name}${d.pick?`<span class="pick">${d.pick}</span>`:''}</b><span class="kind">${d.kind}</span><span class="ing">${d.stack.slice(0,4).join(' · ')}</span><span class="yr">${d.year}</span></button>`).join('');
 $('#labels').innerHTML = spots.map(s => `<button type="button" class="label" data-go="${s.id}" hidden>${lotusIcon}<span>${s.text}</span></button>`).join('');
-$('#records').innerHTML = tracks.map((r,i) => `<li style="--i:${i}"><button type="button" class="record" data-track="${i}" aria-pressed="false" style="--c:${r.c}"><span class="sleeve"><i class="disc"></i></span><span><b>${r.name}</b><small>${r.by}${r.ar ? ` · <span lang="ar">${r.ar}</span>` : ''}</small></span></button></li>`).join('');
+$('#records').innerHTML = tracks.map((r,i) => `<li style="--i:${i}"><button type="button" class="record" data-track="${i}" aria-pressed="false" aria-label="${r.name}, ${r.by}" style="--c:${r.c}"><i class="disc"></i><span class="sleeve${r.here ? ' home' : ''}"><b>${r.name}</b>${r.art ? `<img src="${r.art}" alt="" loading="lazy">` : ''}</span></button></li>`).join('');
+$$('.sleeve img').forEach(im => im.addEventListener('error', () => { im.hidden = true; }));   // no cover (offline, or claude.ai, which blocks outside images): the sleeve shows the title on the record's colour
+$('[data-flags]').innerHTML = $('#brand .flags').innerHTML;   // the receipt carries the same flags as the name
 $('#dots').innerHTML = stops.map((s,i) => `<button type="button" data-stop="${i}" aria-label="Look at ${s.name}"></button>`).join('');
 
 let lt = 0; const lineTimer = setInterval(() => { $('#load-text').textContent = loadLines[++lt % loadLines.length]; }, 1400);
@@ -1723,8 +1728,9 @@ function tick(){
 }
 
 // the record player: the platter turns; the lullaby plays here, the other records play a 15 second taste and link to the whole song
+const sleeveCap = i => { const r = tracks[i]; $('#cap').innerHTML = r ? `${r.name} · ${r.by}${r.ar ? ` · <span lang="ar">${r.ar}</span>` : ''}` : ''; };   // tracks are the page's own text, not visitors'
 function syncRecords(msg){
-  const r = tracks[track];
+  const r = tracks[track]; sleeveCap(playing ? track : -1);
   $$('[data-track]').forEach(b => b.setAttribute('aria-pressed',String(playing && +b.dataset.track === track)));
   $('#now').textContent = msg || (!playing ? 'the needle is up. pick a record' : r.here || clip ? `now playing: ${r.name}${r.here ? '' : ' · '+r.by}` : `dropping the needle on ${r.name}…`);
   $('#listen').hidden = !!r.here; if(!r.here){ $('#sp').href = songURL(r); $('#yt').href = songURL(r,true); $('#am').href = r.am; }
@@ -1971,6 +1977,8 @@ $('#next').addEventListener('click', () => goStop(cur+1));
 $('#brand').addEventListener('click', () => { closeView(); goStop(HOME); });
 $('#again').addEventListener('click', printSlip);
 $('#play').addEventListener('click', () => stopTrack());
+for(const t of ['pointerover','focusin']) $('#records').addEventListener(t, e => { const b = e.target.closest('[data-track]'); if(b) sleeveCap(+b.dataset.track); });
+$('#records').addEventListener('pointerleave', () => sleeveCap(playing ? track : -1));
 $('#copy-mail').addEventListener('click', copyMail);
 $('#copy-mail2').addEventListener('click', copyMail);
 $('#sound').addEventListener('click', () => setSound(!soundOn));
