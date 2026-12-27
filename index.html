@@ -1060,10 +1060,10 @@ function buildStand(){
   const noteTex = tex(cv(256,180,(x,w,h) => { x.fillStyle=CREAM; x.fillRect(0,0,w,h); x.strokeStyle='rgba(23,112,122,.35)'; x.lineWidth=2; for(let y=30;y<h;y+=26){ x.beginPath(); x.moveTo(0,y); x.lineTo(w,y); x.stroke(); } x.strokeStyle=INK; x.lineWidth=3; for(let y=26;y<h-20;y+=26){ x.beginPath(); x.moveTo(24,y); for(let i=24;i<w-30-rnd()*60;i+=8) x.lineTo(i,y-3+Math.sin(i*.4)*4); x.stroke(); } }));
   const note = mk(new THREE.PlaneGeometry(.52,.37), new THREE.MeshLambertMaterial({map:noteTex}), -1.6,1.357,1.0, st);
   note.rotation.set(-Math.PI/2,0,.25); tag(note,'a note: simba is in charge (the cook disagrees)');
-  const chai = new THREE.Group(); chai.position.set(2.5,1.35,.78); st.add(chai);   // dou cup chai beside simba: one is yours
+  const chai = new THREE.Group(); chai.position.set(2.5,1.35,.78); st.add(chai);   // dou cup chai, beside simba
   const glassM = M('#c8813f',{roughness:.2,transparent:true,opacity:.9}), milkM = M('#f0d9b8');
   for(const [x,z] of [[0,0],[.24,.14]]){ mk(new THREE.CylinderGeometry(.065,.05,.15,14), glassM, x,.075,z, chai); mk(new THREE.CylinderGeometry(.06,.06,.01,14), milkM, x,.145,z, chai); }
-  tag(chai,'dou cup chai, one is yours');
+  tag(chai,'dou cup chai');
 
   const printer = new THREE.Group(); printer.position.set(-.2,1.35,.95); st.add(printer);
   mk(rb(.52,.26,.42,.06), M('#3e302c',{roughness:.5}), 0,.13,0, printer);
@@ -1343,7 +1343,7 @@ function buildCook(st,steel){
   mk(new THREE.BoxGeometry(.025,.1,.03), dark, 0,-.05,0, knife);
   mk(new THREE.BoxGeometry(.008,.3,.05), steel, 0,-.25,.012, knife);
   const tip = new THREE.Object3D(); tip.position.y = -.4; knife.add(tip);
-  tag(g,'chef s, who makes the best shawarma in town');
+  tag(g,'chef s, who makes the best shawarma in town · click to watch him work','chef');
   // the griddle and the wrap on it
   const gr = new THREE.Group(); gr.position.copy(COOK.grill); st.add(gr);
   mk(rb(.44,.03,.3,.01), M('#2c2826',{metalness:.6,roughness:.4}), 0,.015,0, gr);
@@ -1940,7 +1940,14 @@ function beside(P,off){
   return {cam, look:P.clone().addScaledVector(right,.55).add(V(0,-.05,0))};
 }
 function hideView(){
-  const el = $('#v-'+view); el.classList.remove('in'); el.hidden = true; $('#recipe').hidden = true;
+  const el = $('#v-'+view); if(el){ el.classList.remove('in'); el.hidden = true; } $('#recipe').hidden = true;   // chef s has no card
+}
+// chef s: fly in close and just watch him work, no card; a click anywhere or Esc steps back
+function watchChef(){
+  view = 'chef'; opener = null; document.body.classList.add('viewing'); $('#tip').hidden = true;
+  const tall = camera.aspect < .9;   // tall screens: him and the griddle, from inside the marigold garland
+  const look = tall ? V(.05,1.6,-9.45) : V(-.2,1.65,-9.4), cam = tall ? V(.7,2.3,-7.2) : V(1.0,2.3,-7.6);
+  flyTo(cam, look, 1.4, () => { if(view === 'chef') toast((phone ? 'tap' : 'click')+' anywhere to step back'); });
 }
 function closeView(){
   if(!view) return;
@@ -2157,9 +2164,10 @@ canvas.addEventListener('pointerup', e => {
   canvas.classList.remove('drag');
   if(ptr && ptr.down && !ptr.moved && entered && !tw){
     const u = hitAt(e.clientX,e.clientY);
-    if(u && u.spot){ if(view === 'simba' || u.spot === 'tail') stroke(u.spot,60,e.clientX,e.clientY); else if(!view) openView('simba'); }
+    if(view === 'chef') closeView();
+    else if(u && u.spot){ if(view === 'simba' || u.spot === 'tail') stroke(u.spot,60,e.clientX,e.clientY); else if(!view) openView('simba'); }
     else if(u && u.cat && !view){ mew(1.35); hearts(e.clientX,e.clientY,3); F.wait = Math.max(F.wait,3.5); F.face = true; }
-    else if(u && u.go && !view) openView(u.go);
+    else if(u && u.go && !view) u.go === 'chef' ? watchChef() : openView(u.go);
   }
   ptr = e.pointerType === 'mouse' ? {x:e.clientX, y:e.clientY, down:false} : null; lastPet = null; hoverDirty = true;
 });
