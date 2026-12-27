@@ -1060,9 +1060,9 @@ function buildStand(){
   const noteTex = tex(cv(256,180,(x,w,h) => { x.fillStyle=CREAM; x.fillRect(0,0,w,h); x.strokeStyle='rgba(23,112,122,.35)'; x.lineWidth=2; for(let y=30;y<h;y+=26){ x.beginPath(); x.moveTo(0,y); x.lineTo(w,y); x.stroke(); } x.strokeStyle=INK; x.lineWidth=3; for(let y=26;y<h-20;y+=26){ x.beginPath(); x.moveTo(24,y); for(let i=24;i<w-30-rnd()*60;i+=8) x.lineTo(i,y-3+Math.sin(i*.4)*4); x.stroke(); } }));
   const note = mk(new THREE.PlaneGeometry(.52,.37), new THREE.MeshLambertMaterial({map:noteTex}), -1.6,1.357,1.0, st);
   note.rotation.set(-Math.PI/2,0,.25); tag(note,'a note: simba is in charge (the cook disagrees)');
-  const chai = new THREE.Group(); chai.position.set(-1.2,1.35,.8); st.add(chai);   // two karak chais: one is yours
+  const chai = new THREE.Group(); chai.position.set(2.5,1.35,.78); st.add(chai);   // two karak chais beside simba: one is yours
   const glassM = M('#c8813f',{roughness:.2,transparent:true,opacity:.9}), milkM = M('#f0d9b8');
-  for(const [x,z] of [[0,0],[.25,-.13]]){ mk(new THREE.CylinderGeometry(.065,.05,.15,14), glassM, x,.075,z, chai); mk(new THREE.CylinderGeometry(.06,.06,.01,14), milkM, x,.145,z, chai); }
+  for(const [x,z] of [[0,0],[.24,.14]]){ mk(new THREE.CylinderGeometry(.065,.05,.15,14), glassM, x,.075,z, chai); mk(new THREE.CylinderGeometry(.06,.06,.01,14), milkM, x,.145,z, chai); }
   tag(chai,'two karak chais, one is yours');
 
   const printer = new THREE.Group(); printer.position.set(-.2,1.35,.95); st.add(printer);
@@ -1305,24 +1305,28 @@ const MALLOW = ['#fffaf2','#eea24c','#7a4422'].map(c => new THREE.Color(c));
 const COOK = {T:16, at:V(-1.85,.25,.2), grill:V(-1.72,1.35,.58), plate:V(-2.05,1.37,1.24), tray:1.47};
 let cook = null;
 function buildCook(st,steel){
-  const white = M('#f7f3ec',{roughness:.85}), skin = M('#c48a5c',{roughness:.7}), hair = M('#2a1c16',{roughness:.9}), dark = M('#3a3230');
+  const white = M('#f7f3ec',{roughness:.85}), skin = M('#f9e0cc',{roughness:.7}), hair = M('#2a1c16',{roughness:.9}), dark = M('#3a3230'), frame = M('#22180f',{roughness:.4});
   const g = new THREE.Group(); g.position.copy(COOK.at); st.add(g);
   for(const s of [-1,1]) mk(new THREE.CapsuleGeometry(.075,.62,4,8), dark, s*.1,.42,0, g);
   mk(rb(.46,.66,.3,.12), white, 0,1.15,0, g);
   for(const s of [-1,1]) for(let i=0;i<3;i++) mk(new THREE.SphereGeometry(.014,6,4), dark, s*.07,1.38-i*.12,.152, g);   // double-breasted
   mk(new THREE.CylinderGeometry(.085,.1,.06,12), white, 0,1.5,0, g);   // collar
-  const head = new THREE.Group(); head.position.set(0,1.67,0); g.add(head);
+  mk(new THREE.CylinderGeometry(.05,.055,.12,10), skin, 0,1.56,0, g);   // neck
+  const head = new THREE.Group(); head.position.set(0,1.71,0); g.add(head);
   mk(new THREE.SphereGeometry(.14,16,12), skin, 0,0,0, head);
   mk(new THREE.SphereGeometry(.143,16,12), hair, 0,.015,-.025, head);   // short dark hair round the back and sides
   for(const s of [-1,1]){
     mk(new THREE.SphereGeometry(.03,8,6), skin, s*.138,0,0, head);   // ears
     mk(new THREE.SphereGeometry(.016,8,6), hair, s*.05,.025,.128, head);   // eyes
     mk(new THREE.BoxGeometry(.05,.013,.012), hair, s*.052,.062,.118, head).rotation.z = -s*.12;   // brows, kindly
-    mk(new THREE.BoxGeometry(.013,.045,.02), hair, s*.038,-.092,.11, head);   // the moustache running down into the goatee
+    mk(new THREE.TorusGeometry(.032,.0055,6,20), frame, s*.05,.025,.137, head);   // glasses
+    mk(new THREE.BoxGeometry(.006,.006,.14), frame, s*.118,.03,.064, head).rotation.y = -s*.43;   // and their arms, back to his ears
   }
+  mk(new THREE.BoxGeometry(.03,.006,.006), frame, 0,.03,.142, head);   // the bridge
   mk(new THREE.SphereGeometry(.024,8,6), skin, 0,-.01,.14, head);   // nose
-  mk(new THREE.TorusGeometry(.038,.014,6,12,Math.PI), hair, 0,-.072,.118, head);   // moustache
-  mk(new THREE.BoxGeometry(.06,.055,.04), hair, 0,-.118,.075, head);   // goatee
+  mk(new THREE.CapsuleGeometry(.012,.03,4,8), hair, 0,-.055,.13, head).rotation.z = Math.PI/2;   // a short moustache, corner to corner of his mouth
+  mk(new THREE.BoxGeometry(.05,.007,.01), M('#a8574a'), 0,-.08,.116, head);   // mouth
+  mk(new THREE.SphereGeometry(.034,10,8), hair, 0,-.132,.075, head).scale.set(.95,1.25,.8);   // goatee, on the chin
   mk(new THREE.CylinderGeometry(.115,.12,.12,16), white, 0,.17,0, head);   // toque
   mk(new THREE.SphereGeometry(.15,14,10), white, 0,.28,0, head).scale.y = .7;
   const arm = s => {   // he faces +z, so his right arm is at -x
@@ -1338,7 +1342,7 @@ function buildCook(st,steel){
   mk(new THREE.BoxGeometry(.025,.1,.03), dark, 0,-.05,0, knife);
   mk(new THREE.BoxGeometry(.008,.3,.05), steel, 0,-.25,.012, knife);
   const tip = new THREE.Object3D(); tip.position.y = -.4; knife.add(tip);
-  tag(g,'the shawarma man, slicing since sunrise');
+  tag(g,'chef s, who makes the best shawarma in town');
   // the griddle and the wrap on it
   const gr = new THREE.Group(); gr.position.copy(COOK.grill); st.add(gr);
   mk(rb(.44,.03,.3,.01), M('#2c2826',{metalness:.6,roughness:.4}), 0,.015,0, gr);
